@@ -258,7 +258,7 @@ class CartLine {
 }
 
 enum OrderDestination {
-  local('DINE_IN', 'Comer en local', 'En salón', Icons.restaurant),
+  local('DINE_IN', 'Para comer aquí', 'En local', Icons.restaurant),
   llevar('TAKEOUT', 'Para llevar', 'Para llevar', Icons.shopping_bag);
 
   const OrderDestination(this.code, this.label, this.pill, this.icon);
@@ -273,7 +273,7 @@ enum OrderDestination {
 
 /// Canal por el que llegó el pedido (R6, solo etiqueta).
 enum OrderChannel {
-  local('LOCAL', 'En negocio', Icons.storefront),
+  local('LOCAL', 'En persona', Icons.storefront),
   whatsapp('WHATSAPP', 'WhatsApp', Icons.chat);
 
   const OrderChannel(this.code, this.label, this.icon);

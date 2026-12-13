@@ -49,7 +49,7 @@ class CuentaDetalleScreen extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: StatusPill(o.folio, background: PColors.moradoSuave, foreground: PColors.morado),
                 title: Text(o.customer, style: PText.bodyLg(weight: FontWeight.w700)),
-                subtitle: Text('${o.itemCount} productos · ${formatMoney(o.subtotalCents)}'),
+                subtitle: Text('${o.itemCount == 1 ? '1 producto' : '${o.itemCount} productos'}, ${formatMoney(o.subtotalCents)}'),
                 onTap: () => Navigator.pop(ctx, o),
               ),
           ],
@@ -100,7 +100,7 @@ class CuentaDetalleScreen extends StatelessWidget {
     return Scaffold(
       appBar: PiolinAppBar(
         title: 'Cuenta ${order.folio}',
-        subtitle: '${order.customer} · ${formatTime(order.createdAt)}',
+        subtitle: '${order.customer}, desde las ${formatTime(order.createdAt)}',
         showBack: true,
         showSync: false,
         showLogo: false,
@@ -114,7 +114,7 @@ class CuentaDetalleScreen extends StatelessWidget {
               children: [
                 Row(children: [
                   StatusPill(_statusLabel(order.status),
-                      background: open ? PColors.amarillo : PColors.beigeOscuro, foreground: PColors.tinta),
+                      background: open ? PColors.amarillo : PColors.rellenoOscuro, foreground: PColors.tinta),
                   const Spacer(),
                   if (open)
                     TextButton.icon(
@@ -126,9 +126,10 @@ class CuentaDetalleScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(order.customer, style: PText.headlineMd()),
                 const SizedBox(height: 12),
-                Text('Destino', style: PText.label()),
+                Text('¿Dónde se lo come?', style: PText.bodyMd(color: PColors.gris)),
                 const SizedBox(height: 4),
                 SegmentedButton<OrderDestination>(
+                  showSelectedIcon: false,
                   segments: [
                     for (final d in OrderDestination.values)
                       ButtonSegment(value: d, label: Text(d.pill), icon: Icon(d.icon)),
@@ -139,9 +140,10 @@ class CuentaDetalleScreen extends StatelessWidget {
                       : null,
                 ),
                 const SizedBox(height: 12),
-                Text('Canal', style: PText.label()),
+                Text('¿Cómo llegó el pedido?', style: PText.bodyMd(color: PColors.gris)),
                 const SizedBox(height: 4),
                 SegmentedButton<OrderChannel>(
+                  showSelectedIcon: false,
                   segments: [
                     for (final c in OrderChannel.values)
                       ButtonSegment(value: c, label: Text(c.label), icon: Icon(c.icon)),
@@ -174,19 +176,19 @@ class CuentaDetalleScreen extends StatelessWidget {
                   for (final a in q.appliedPromotions)
                     _Amount('Promo: ${a.name}', -a.discountCents, color: PColors.verde),
                   const Divider(height: 20),
-                  _Amount('Total estimado', q.totalCents, bold: true),
+                  _Amount('Total', q.totalCents, bold: true),
                 ] else ...[
                   for (final a in order.appliedPromotions)
                     _Amount('Promo: ${a.name}', -a.discountCents, color: PColors.verde),
                   if (order.discountCents > 0)
-                    _Amount('Descuento ${(order.discountBp / 100).toStringAsFixed(0)}% · ${order.discountReason ?? ''}',
+                    _Amount('Descuento ${(order.discountBp / 100).toStringAsFixed(0)}% (${order.discountReason ?? ''})',
                         -order.discountCents,
                         color: PColors.verde),
                   const Divider(height: 20),
                   _Amount('Total cobrado', order.totalCents, bold: true),
                   for (final p in order.payments)
                     _Amount(
-                        '${p.method.label}${p.reference != null ? ' · ${p.reference}' : ''}'
+                        '${p.method.label}${p.reference != null ? ' (ref. ${p.reference})' : ''}'
                         '${p.changeCents != null && p.changeCents! > 0 ? ' (cambio ${formatMoney(p.changeCents!)})' : ''}',
                         p.amountCents,
                         color: PColors.gris),
@@ -271,11 +273,11 @@ class _RoundCard extends StatelessWidget {
               Text(formatTime(round.createdAt), style: PText.label()),
               const Spacer(),
               if (round.printStatus != PrintStatus.impresa)
-                const StatusPill('Impresión pendiente', icon: Icons.print_disabled, background: PColors.beige),
+                const StatusPill('Sin imprimir', background: PColors.relleno),
             ],
           ),
           const SizedBox(height: 8),
-          if (lines.isEmpty) Text('Sin productos activos', style: PText.bodyMd(color: PColors.gris)),
+          if (lines.isEmpty) Text('Se quitaron todos los productos de esta ronda', style: PText.bodyMd(color: PColors.gris)),
           for (final l in lines)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),

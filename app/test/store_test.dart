@@ -158,6 +158,26 @@ void main() {
     expect(store.inventoryItemById(item.id)!.stockMilli, 9600);
   });
 
+  test('conteo físico o merma que agota el insumo marca el producto como agotado', () async {
+    final coca = InventoryItem(id: newId(), name: 'Coca 600', categoryId: 'inv-bebidas', unit: InventoryUnit.pza);
+    final sprite = InventoryItem(id: newId(), name: 'Sprite 600', categoryId: 'inv-bebidas', unit: InventoryUnit.pza);
+    await store.saveInventoryItem(coca, initialStockMilli: 3000);
+    await store.saveInventoryItem(sprite, initialStockMilli: 3000);
+    final cocaP = await addProduct('Coca', 2200, categoryId: 'bebidas', itemId: coca.id);
+    final spriteP = await addProduct('Sprite', 2200, categoryId: 'bebidas', itemId: sprite.id);
+    store.addToCart(cocaP);
+
+    await store.applyStockCount({store.inventoryItemById(coca.id)!: 0});
+    expect(cocaP.available, isFalse);
+    expect(store.cartIsEmpty, isTrue, reason: 'un producto agotado sale del carrito');
+
+    await store.adjustStock(store.inventoryItemById(sprite.id)!, -3000, type: MovementType.waste, note: 'Se rompieron');
+    expect(spriteP.available, isFalse);
+
+    final saved = await store.repo.loadProducts();
+    expect(saved.where((p) => !p.available).map((p) => p.id).toSet(), {cocaP.id, spriteP.id});
+  });
+
   test('migración 2: bebidas del cliente como insumos en piezas', () {
     final bebidas = store.inventory.where((i) => i.categoryId == 'inv-bebidas').toList();
     expect(bebidas.length, 58);

@@ -9,12 +9,12 @@
 ## Tomar un pedido
 
 1. En **Cuentas** toca el botón rojo **Nuevo pedido**.
-2. Escribe el nombre del cliente (opcional).
-3. Elige la categoría y toca los productos. Si el producto tiene opciones (por ejemplo la Super
-   Torta), aparece una ventana para elegirlas.
-4. Para una nota ("sin cebolla"), toca el recuadro de nota del producto.
-5. **Continuar** → elige *Comer en local* o *Para llevar* y el canal (*En negocio* o *WhatsApp*).
-6. **Mandar a cocina**. La cuenta queda abierta.
+2. Elige la categoría y toca los productos. Si el producto tiene opciones (por ejemplo la Super
+   Torta), aparece una ventana para elegirlas. Mantén presionado un producto para ver sus
+   opciones y agregar una nota ("sin cebolla").
+3. **Revisar pedido** → cambia el nombre del cliente si quieres (**Cambiar**), elige *En local* o
+   *Para llevar* y cómo llegó el pedido (*En persona* o *WhatsApp*).
+4. **Mandar a cocina**. La cuenta queda abierta.
 
 > Vender por código de barras: en Nuevo pedido toca el ícono de escáner (arriba a la derecha).
 
@@ -38,7 +38,7 @@
    - **Efectivo**: escribe lo recibido o toca una sugerencia; la app calcula el cambio.
    - **Transferencia**: confírmala en la app del banco; puedes anotar la referencia.
    - **Mixto**: escribe cuánto se pagó por transferencia; el resto se cobra en efectivo.
-5. **Cobrar y registrar pago**.
+5. Toca el botón **Cobrar** con el total (por ejemplo *Cobrar $75.00*).
 
 ## Cerrar el día: corte de caja
 
@@ -50,18 +50,20 @@
 
 ## Gastos y compras
 
-- **Gasto rápido** (hielo, gas, refacción): Inventario › *Registrar gasto imprevisto*.
+- **Gasto rápido** (hielo, gas, refacción): Inventario › *Gasto*.
   Marca "Pagado con dinero de la caja" si salió de la caja del turno.
 - **Compra a proveedor**: Inventario › *Compra*. Elige proveedor, insumo, cantidad y costo.
   Suma al inventario y cuenta como gasto de insumos.
-- Lista y eliminación: Inventario › *Gastos*.
+- Lista y eliminación: Inventario › *Más* › *Gastos y compras*.
 
 ## Inventario
 
-- **Nuevo insumo**: nombre, unidad (piezas, kilos o litros), mínimo para aviso de stock bajo,
-  proveedor y código de barras.
+- **Nuevo insumo** (Inventario › *Más*): nombre, unidad (piezas, kilos o litros), mínimo para
+  avisar que hay que surtir, proveedor y código de barras.
+- El filtro **Por surtir** muestra lo que está sin existencia o en el mínimo. Para buscar por
+  código de barras toca el ícono del escáner dentro del buscador.
 - Toca un insumo para **sumar/restar**, registrar **merma**, **compra** o ver sus movimientos.
-- **Conteo físico**: captura lo que contaste; la app ajusta las diferencias y avisa si alguna
+- **Conteo** (conteo físico): captura lo que contaste; la app ajusta las diferencias y avisa si alguna
   sale de la tolerancia.
 - Para que un refresco se descuente solo al venderlo: en el producto del menú elige el insumo en
   la sección **Inventario**.
@@ -77,7 +79,7 @@ Ajustes (engrane) › **Menú y precios**:
 
 ## Reportes
 
-- Ventas de la semana, balance del mes (ventas contra gastos), productos más vendidos y stock bajo.
+- Ventas de la semana, balance del mes (ventas contra gastos), lo más vendido y lo que hay que surtir.
 - **Cierres mensuales**: se generan solos a partir del día 4 del mes siguiente. El ícono de
   descarga comparte el cierre en **PDF** y las ventas en **CSV** (WhatsApp, correo, Drive).
 

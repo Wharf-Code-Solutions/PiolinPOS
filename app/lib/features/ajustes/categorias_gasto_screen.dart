@@ -47,7 +47,7 @@ class CategoriasGastoScreen extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(c.name, style: PText.bodyLg(weight: FontWeight.w600, color: c.active ? PColors.tinta : PColors.gris)),
                 subtitle: c.wasteBp > 0 ? Text('Merma estimada ${(c.wasteBp / 100).toStringAsFixed(0)}%') : null,
-                trailing: c.active ? const Icon(Icons.chevron_right) : const StatusPill('Inactiva', background: PColors.beigeOscuro),
+                trailing: c.active ? const Icon(Icons.chevron_right) : const StatusPill('Inactiva', background: PColors.rellenoOscuro),
                 onTap: () => _edit(context, c),
               ),
             const SizedBox(height: 12),

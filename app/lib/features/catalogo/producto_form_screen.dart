@@ -153,7 +153,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
 
     return Scaffold(
       appBar: PiolinAppBar(
-        title: _editing == null ? 'Nuevo Producto' : 'Editar Producto',
+        title: _editing == null ? 'Nuevo producto' : 'Editar producto',
         subtitle: 'Menú y precios',
         showBack: true,
         showLogo: false,
@@ -231,12 +231,12 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
             iconBg: PColors.amarillo,
             iconColor: PColors.tinta,
             title: 'Precio de venta',
-            trailing: const StatusPill('MXN', background: PColors.beigeOscuro),
+            trailing: const StatusPill('MXN', background: PColors.rellenoOscuro),
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: PColors.beige,
+                  color: PColors.relleno,
                   borderRadius: PRadius.cardBr,
                   border: priceError ? Border.all(color: PColors.rojo, width: 2) : null,
                 ),
@@ -330,7 +330,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                 children: [
                   for (final g in store.modifierGroups.where((g) => g.active))
                     FilterChip(
-                      label: Text('${g.name} · ${g.ruleLabel}'),
+                      label: Text('${g.name} (${g.ruleLabel.toLowerCase()})'),
                       selected: _groupIds.contains(g.id),
                       selectedColor: PColors.moradoSuave,
                       onSelected: (v) => setState(() => v ? _groupIds.add(g.id) : _groupIds.remove(g.id)),
@@ -342,7 +342,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
           const SizedBox(height: 16),
           _FormSection(
             icon: Icons.inventory,
-            iconBg: PColors.beigeOscuro,
+            iconBg: PColors.rellenoOscuro,
             iconColor: PColors.tinta,
             title: 'Inventario',
             titleSuffix: ' (empaquetados)',
@@ -380,7 +380,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
           const SizedBox(height: 16),
           _FormSection(
             icon: Icons.qr_code_scanner,
-            iconBg: PColors.beigeOscuro,
+            iconBg: PColors.rellenoOscuro,
             iconColor: PColors.tinta,
             title: 'Código de barras',
             titleSuffix: ' (opcional)',
@@ -533,7 +533,7 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? PColors.moradoSuave : PColors.beige,
+      color: selected ? PColors.moradoSuave : PColors.relleno,
       shape: RoundedRectangleBorder(
         borderRadius: PRadius.cardBr,
         side: BorderSide(color: selected ? PColors.morado : Colors.transparent),
@@ -562,7 +562,7 @@ class _QuickButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: dark ? const Color(0xFFE2DAC6) : PColors.beigeOscuro,
+      color: dark ? const Color(0xFFE2DAC6) : PColors.rellenoOscuro,
       borderRadius: PRadius.cardBr,
       child: InkWell(
         borderRadius: PRadius.cardBr,

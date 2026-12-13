@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 
-/// Tarjeta nivel 1: blanco + borde 1px, radio 12, sin sombra.
+/// Superficie blanca con borde 1px, radio 10, sin sombra. Para grupos de contenido;
+/// las listas largas van en una sola superficie con separadores ([PListSurface]).
 class PCard extends StatelessWidget {
   const PCard({
     super.key,
@@ -43,7 +44,7 @@ class PCard extends StatelessWidget {
   }
 }
 
-/// Encabezado de sección: Domine 700, mayúsculas, tracking +0.08em.
+/// Encabezado de sección (Archivo Narrow 700, sin mayúsculas forzadas).
 class SectionHeader extends StatelessWidget {
   const SectionHeader(this.text, {super.key, this.icon, this.trailing, this.color = PColors.tinta});
 
@@ -60,14 +61,14 @@ class SectionHeader extends StatelessWidget {
           Icon(icon, size: 20, color: PColors.morado),
           const SizedBox(width: 8),
         ],
-        Expanded(child: Text(text.toUpperCase(), style: PText.sectionHeader(color: color))),
+        Expanded(child: Text(text, style: PText.sectionHeader(color: color))),
         if (trailing != null) trailing!,
       ],
     );
   }
 }
 
-/// Píldora de estado (radio completo).
+/// Etiqueta de estado: rectángulo de radio 4, como una etiqueta de precio.
 class StatusPill extends StatelessWidget {
   const StatusPill(
     this.text, {
@@ -87,8 +88,8 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: background, borderRadius: PRadius.pill),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(4)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -107,7 +108,7 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// Chip de categoría (36px, píldora). Seleccionado = morado sólido como en los mocks.
+/// Filtro de categoría (píldora de 40px). Seleccionado = morado sólido.
 class CategoryChip extends StatelessWidget {
   const CategoryChip({
     super.key,
@@ -187,6 +188,7 @@ class PButton extends StatelessWidget {
     this.variant = PButtonVariant.primary,
     this.height = 56,
     this.expand = true,
+    this.dense = false,
   });
 
   final String label;
@@ -197,23 +199,26 @@ class PButton extends StatelessWidget {
   final double height;
   final bool expand;
 
+  /// Menos relleno lateral, para botones que comparten fila.
+  final bool dense;
+
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color fg, Color pressed, BorderSide side) = switch (variant) {
       PButtonVariant.primary => (PColors.rojo, PColors.blanco, PColors.rojoPressed, BorderSide.none),
       PButtonVariant.secondary => (PColors.morado, PColors.blanco, PColors.moradoProfundo, BorderSide.none),
-      PButtonVariant.ghost => (Colors.transparent, PColors.tinta, PColors.beige, const BorderSide(color: PColors.borde)),
-      PButtonVariant.soft => (PColors.moradoSuave, PColors.morado, const Color(0xFFD6CAF2), BorderSide.none),
+      PButtonVariant.ghost => (PColors.blanco, PColors.tinta, PColors.relleno, const BorderSide(color: PColors.borde)),
+      PButtonVariant.soft => (PColors.moradoSuave, PColors.morado, const Color(0xFFD5CBEF), BorderSide.none),
     };
     final enabled = onPressed != null;
     final button = FilledButton(
       onPressed: onPressed,
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(0, height)),
-        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: PRadius.cardBr, side: side)),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: dense ? 8 : 20)),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: PRadius.controlBr, side: side)),
         backgroundColor: WidgetStateProperty.resolveWith((s) {
-          if (s.contains(WidgetState.disabled)) return PColors.beigeOscuro;
+          if (s.contains(WidgetState.disabled)) return PColors.rellenoOscuro;
           if (s.contains(WidgetState.pressed)) return pressed;
           return bg;
         }),
@@ -256,7 +261,7 @@ class RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: filled ? PColors.morado : PColors.beigeOscuro,
+      color: filled ? PColors.morado : PColors.rellenoOscuro,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -282,6 +287,49 @@ class PiolinLogo extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(size * 0.2),
       child: Image.asset('assets/images/logo.png', width: size, height: size, fit: BoxFit.cover),
+    );
+  }
+}
+
+/// Etiqueta amarilla con el monto, como el precio rotulado en cartulina. Solo para el dinero
+/// que importa en la pantalla (total por cobrar, total de una cuenta).
+class PriceTag extends StatelessWidget {
+  const PriceTag(this.text, {super.key, this.large = false, this.color = PColors.amarillo});
+
+  final String text;
+  final bool large;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: large ? 12 : 8, vertical: large ? 4 : 2),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+      child: Text(text, style: large ? PText.priceXl() : PText.priceLg()),
+    );
+  }
+}
+
+/// Una sola superficie blanca con filas separadas por líneas (listas largas).
+class PListSurface extends StatelessWidget {
+  const PListSurface({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: PColors.blanco,
+      shape: RoundedRectangleBorder(borderRadius: PRadius.cardBr, side: const BorderSide(color: PColors.borde)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: 16),
+            children[i],
+          ],
+        ],
+      ),
     );
   }
 }
@@ -315,10 +363,14 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+/// Duración de los avisos: lo justo para leerlos sin estorbar.
+const snackDuration = Duration(milliseconds: 2500);
+
 void showInfoSnack(BuildContext context, String message, {IconData icon = Icons.info_outline}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
+      duration: snackDuration,
       content: Row(children: [
         Icon(icon, color: PColors.amarillo, size: 20),
         const SizedBox(width: 10),

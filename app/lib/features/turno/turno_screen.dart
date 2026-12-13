@@ -114,7 +114,7 @@ class _OpenShiftViewState extends State<_OpenShiftView> {
                                     style: PText.bodyLg(weight: FontWeight.w700)),
                                 Text(
                                   '${formatTime(s.openedAt)} – ${s.closedAt == null ? '…' : formatTime(s.closedAt!)}'
-                                  ' · esperado ${formatMoney(s.expectedCashCents ?? 0)}',
+                                  ', esperado ${formatMoney(s.expectedCashCents ?? 0)}',
                                   style: PText.bodyMd(color: PColors.gris),
                                 ),
                               ],
@@ -181,7 +181,7 @@ class _OpenShiftSummary extends StatelessWidget {
       if (!context.mounted) return;
     }
     final closed = await runGuarded(context, () => store.closeCurrentShift(countedCashCents: counted, notes: notes),
-        success: 'Turno cerrado · diferencia ${formatMoney(diff, showSign: true)}');
+        success: diff == 0 ? 'Turno cerrado. La caja cuadró.' : 'Turno cerrado con diferencia de ${formatMoney(diff, showSign: true)}');
     if (closed) {
       // Respaldo tras el corte si hay cuenta de Google conectada.
       BackupService.instance.maybeAutoBackup(store, force: true);
@@ -225,17 +225,23 @@ class _OpenShiftSummary extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: PColors.morado, borderRadius: PRadius.cardBr),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        PCard(
+          child: Row(
             children: [
-              Text('EFECTIVO ESPERADO EN CAJA', style: PText.label(color: PColors.moradoSuave)),
-              Text(formatMoney(summary.expectedCashCents), style: PText.priceXl(color: PColors.amarillo)),
-              const SizedBox(height: 4),
-              Text('Ventas del turno: ${formatMoney(summary.totalSalesCents)} · ${summary.ordersCount} cuentas',
-                  style: PText.bodyMd(color: PColors.moradoSuave)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Debe haber en caja', style: PText.headlineMd()),
+                    Text(
+                      'Ventas del turno: ${formatMoney(summary.totalSalesCents)} en '
+                      '${summary.ordersCount == 1 ? '1 cuenta' : '${summary.ordersCount} cuentas'}',
+                      style: PText.bodyMd(color: PColors.gris),
+                    ),
+                  ],
+                ),
+              ),
+              PriceTag(formatMoney(summary.expectedCashCents), large: true),
             ],
           ),
         ),
@@ -249,8 +255,6 @@ class _OpenShiftSummary extends StatelessWidget {
               _Line('Entradas de efectivo', summary.cashInCents),
               _Line('Retiros de efectivo', -summary.cashOutCents),
               const Divider(height: 20),
-              _Line('Esperado en caja', summary.expectedCashCents, bold: true),
-              const SizedBox(height: 8),
               _Line('Ventas por transferencia (no entran a caja)', summary.transferSalesCents, muted: true),
               if (summary.cancelledCount > 0)
                 Padding(
@@ -300,7 +304,7 @@ class _OpenShiftSummary extends StatelessWidget {
               dense: true,
               leading: const Icon(Icons.receipt, color: PColors.naranja),
               title: Text(e.description.isEmpty ? (store.expenseCategoryById(e.categoryId)?.name ?? 'Gasto') : e.description),
-              subtitle: Text('Gasto · ${formatTime(e.createdAt)}'),
+              subtitle: Text('Gasto a las ${formatTime(e.createdAt)}'),
               trailing: Text(formatMoney(-e.amountCents), style: PText.priceSm()),
             ),
         ],
@@ -321,11 +325,10 @@ class _OpenShiftSummary extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line(this.label, this.cents, {this.bold = false, this.muted = false});
+  const _Line(this.label, this.cents, {this.muted = false});
 
   final String label;
   final int cents;
-  final bool bold;
   final bool muted;
 
   @override
@@ -335,10 +338,8 @@ class _Line extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
-          Expanded(
-            child: Text(label, style: bold ? PText.bodyLg(weight: FontWeight.w700) : PText.bodyMd(color: color)),
-          ),
-          Text(formatMoney(cents), style: bold ? PText.priceLg() : PText.priceSm(color: color)),
+          Expanded(child: Text(label, style: PText.bodyMd(color: color))),
+          Text(formatMoney(cents), style: PText.priceSm(color: color)),
         ],
       ),
     );

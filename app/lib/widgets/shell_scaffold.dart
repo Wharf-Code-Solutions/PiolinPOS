@@ -4,8 +4,13 @@ import 'package:go_router/go_router.dart';
 import '../app/router.dart';
 import '../app/theme.dart';
 import '../data/pos_store.dart';
+import '../features/cuentas/cuentas_screen.dart';
 
 /// Contenedor de las 4 pestañas: Cuentas, Menú, Inventario, Reportes.
+///
+/// Los avisos (SnackBar) se muestran en este Scaffold. Por eso el botón "Nuevo pedido" vive
+/// aquí y no en CuentasScreen: así el aviso lo empuja hacia arriba en lugar de taparlo
+/// (antes quedaba cubierto unos segundos tras abrir el turno).
 class ShellScaffold extends StatelessWidget {
   const ShellScaffold({super.key, required this.navigationShell});
 
@@ -22,15 +27,18 @@ class ShellScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasShift = StoreScope.of(context).hasOpenShift;
     return Scaffold(
-      body: Column(
+      body: navigationShell,
+      floatingActionButton: navigationShell.currentIndex == 0 ? const NuevoPedidoFab() : null,
+      // El aviso de turno cerrado va con la barra inferior para que el botón flote encima de ambos.
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(child: navigationShell),
           if (!hasShift) const _NoShiftBanner(),
+          _BottomNav(
+            currentIndex: navigationShell.currentIndex,
+            onTap: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
+          ),
         ],
-      ),
-      bottomNavigationBar: _BottomNav(
-        currentIndex: navigationShell.currentIndex,
-        onTap: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
       ),
     );
   }
@@ -47,17 +55,18 @@ class _NoShiftBanner extends StatelessWidget {
         onTap: () => context.push(Routes.turno),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: PColors.amarillo))),
+          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+          decoration: const BoxDecoration(border: Border(top: BorderSide(color: PColors.amarillo, width: 2))),
           child: Row(
             children: [
-              const Icon(Icons.lock_clock, size: 20, color: PColors.amarilloTexto),
-              const SizedBox(width: 8),
               Expanded(
-                child: Text('Turno cerrado · abre el turno para tomar pedidos y cobrar',
-                    style: PText.bodyMd(weight: FontWeight.w600).copyWith(fontSize: 13)),
+                child: Text('El turno está cerrado. Ábrelo para tomar pedidos.',
+                    style: PText.bodyMd(weight: FontWeight.w600)),
               ),
-              Text('Abrir', style: PText.label(color: PColors.morado, weight: FontWeight.w800)),
+              TextButton(
+                onPressed: () => context.push(Routes.turno),
+                child: Text('Abrir turno', style: PText.bodyMd(color: PColors.morado, weight: FontWeight.w700)),
+              ),
             ],
           ),
         ),
@@ -82,7 +91,7 @@ class _BottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
+          height: 62,
           child: Row(
             children: [
               for (var i = 0; i < ShellScaffold._tabs.length; i++)
@@ -116,21 +125,19 @@ class _NavItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            height: 3,
-            width: 48,
+          Container(
+            width: 56,
+            height: 30,
             decoration: BoxDecoration(
-              color: active ? PColors.morado : Colors.transparent,
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
+              color: active ? PColors.moradoSuave : Colors.transparent,
+              borderRadius: BorderRadius.circular(15),
             ),
+            child: Icon(icon, color: color, size: 22),
           ),
-          const Spacer(),
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(label, style: PText.label(color: color, weight: active ? FontWeight.w700 : FontWeight.w500)),
-          const Spacer(),
         ],
       ),
     );

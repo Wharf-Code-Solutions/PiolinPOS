@@ -66,7 +66,7 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
     return Scaffold(
       appBar: PiolinAppBar(
         title: target == null ? 'Nuevo pedido' : 'Agregar a ${target.folio}',
-        subtitle: target == null ? 'Toca para agregar · mantén para opciones' : 'Ronda nueva para ${target.customer}',
+        subtitle: target == null ? 'Mantén presionado para ver opciones' : 'Ronda nueva para ${target.customer}',
         showSync: false,
         showLogo: false,
         showBack: true,
@@ -80,7 +80,7 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
               child: ListTile(
                 dense: true,
                 leading: const Icon(Icons.playlist_add, color: PColors.tinta),
-                title: Text('Agregando a ${target.folio} · ${target.customer}',
+                title: Text('Agregando a ${target.folio} (${target.customer})',
                     style: PText.bodyMd(weight: FontWeight.w700)),
                 trailing: TextButton(
                   onPressed: () {
@@ -105,7 +105,7 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
                       textInputAction: TextInputAction.search,
                       style: PText.bodyLg(),
                       decoration: InputDecoration(
-                        hintText: 'Buscar: pastor, coca 600…',
+                        hintText: 'Buscar producto',
                         fillColor: PColors.blanco,
                         contentPadding: EdgeInsets.zero,
                         prefixIcon: const Icon(Icons.search, color: PColors.gris),
@@ -165,7 +165,7 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
                             ? 'Nada coincide con "${_query.trim()}"'
                             : store.activeProducts.isEmpty
                                 ? 'Aún no hay productos. Agrégalos en Ajustes › Menú y precios.'
-                                : 'No hay productos en esta categoría',
+                                : 'Esta categoría no tiene productos.',
                         textAlign: TextAlign.center,
                         style: PText.bodyMd(color: PColors.gris),
                       ),
@@ -183,19 +183,23 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
                     itemBuilder: (_, i) => _ProductTile(product: products[i]),
                   ),
           ),
-          _CartBar(
-            count: store.cartCount,
-            customer: store.customerName,
-            subtotalCents: store.cartSubtotalCents,
-            onContinue: store.cartIsEmpty
-                ? null
-                : () {
-                    if (!store.hasOpenShift) {
-                      showInfoSnack(context, 'Abre el turno para mandar pedidos', icon: Icons.lock_clock);
-                      return;
-                    }
-                    context.go(Routes.confirmar);
-                  },
+          // Solo la barra escucha el carrito; el resto de la pantalla no se redibuja en cada toque.
+          ListenableBuilder(
+            listenable: store.cartRevision,
+            builder: (context, _) => _CartBar(
+              count: store.cartCount,
+              customer: store.customerName,
+              subtotalCents: store.cartSubtotalCents,
+              onContinue: store.cartIsEmpty
+                  ? null
+                  : () {
+                      if (!store.hasOpenShift) {
+                        showInfoSnack(context, 'Abre el turno para mandar pedidos', icon: Icons.lock_clock);
+                        return;
+                      }
+                      context.go(Routes.confirmar);
+                    },
+            ),
           ),
         ],
       ),
@@ -252,6 +256,8 @@ Future<void> addProduct(BuildContext context, Product product, {bool forceSheet 
   }
 }
 
+/// Cada tarjeta escucha solo su cantidad en el carrito: al tocar un producto se redibuja esa
+/// tarjeta y la barra del carrito, no la cuadrícula completa.
 class _ProductTile extends StatelessWidget {
   const _ProductTile({required this.product});
 
@@ -259,8 +265,24 @@ class _ProductTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = StoreScope.of(context);
-    final qty = store.cartQtyFor(product.id);
+    final store = StoreScope.read(context);
+    return ListenableSelector<int>(
+      listenable: store.cartRevision,
+      selector: () => store.cartQtyFor(product.id),
+      builder: (context, qty) => _ProductTileBody(product: product, qty: qty),
+    );
+  }
+}
+
+class _ProductTileBody extends StatelessWidget {
+  const _ProductTileBody({required this.product, required this.qty});
+
+  final Product product;
+  final int qty;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.read(context);
     final selected = qty > 0;
     final disabled = !product.available;
     final noPrice = product.priceCents == 0;
@@ -329,7 +351,7 @@ class _ProductTile extends StatelessWidget {
               child: Tooltip(
                 message: 'Quitar uno',
                 child: Material(
-                  color: PColors.crema,
+                  color: PColors.fondo,
                   shape: const CircleBorder(side: BorderSide(color: PColors.borde)),
                   child: InkWell(
                     customBorder: const CircleBorder(),
@@ -382,7 +404,7 @@ class _CartBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: count > 0 ? PColors.morado : PColors.beigeOscuro,
+                    color: count > 0 ? PColors.morado : PColors.rellenoOscuro,
                     borderRadius: PRadius.pill,
                   ),
                   child: Text('$count',
@@ -392,7 +414,7 @@ class _CartBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    name.isEmpty ? 'productos' : 'productos · $name',
+                    '${count == 1 ? 'producto' : 'productos'}${name.isEmpty ? '' : ' para $name'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: PText.bodyMd(weight: FontWeight.w600),
@@ -403,8 +425,7 @@ class _CartBar extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             PButton(
-              label: 'Revisar y enviar a cocina',
-              trailingIcon: Icons.arrow_forward,
+              label: 'Revisar pedido',
               variant: PButtonVariant.secondary,
               height: 52,
               onPressed: onContinue,

@@ -79,7 +79,7 @@ class _GastosScreenState extends State<GastosScreen> {
                 ),
               ]),
               const SizedBox(height: 16),
-              SectionHeader('Últimos 31 días · ${formatMoney(total)}', color: PColors.gris),
+              SectionHeader('Últimos 31 días: ${formatMoney(total)}'),
               const SizedBox(height: 8),
               if (snap.connectionState != ConnectionState.done)
                 const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
@@ -101,8 +101,8 @@ class _GastosScreenState extends State<GastosScreen> {
                                 style: PText.bodyLg(weight: FontWeight.w700),
                               ),
                               Text(
-                                '${store.expenseCategoryById(e.categoryId)?.name ?? ''} · ${e.method.label}'
-                                '${e.paidFromRegister ? ' · de caja' : ''} · ${formatDateTime(e.createdAt)}',
+                                '${store.expenseCategoryById(e.categoryId)?.name ?? ''}, ${e.method.label.toLowerCase()}'
+                                '${e.paidFromRegister ? ' de la caja' : ''}\n${formatDateTime(e.createdAt)}',
                                 style: PText.bodyMd(color: PColors.gris),
                               ),
                             ],

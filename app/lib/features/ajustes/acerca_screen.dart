@@ -9,7 +9,7 @@ import '../../widgets/piolin_app_bar.dart';
 class AcercaScreen extends StatelessWidget {
   const AcercaScreen({super.key});
 
-  static const supportContact = 'Wharf Code · soporte de PiolinPOS';
+  static const supportContact = 'Wharf Code, soporte de PiolinPOS';
 
   @override
   Widget build(BuildContext context) {

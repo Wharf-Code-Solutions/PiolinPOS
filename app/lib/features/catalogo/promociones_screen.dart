@@ -31,15 +31,15 @@ class PromocionesScreen extends StatelessWidget {
     final names = p.products.keys.map((id) => store.productById(id)?.name ?? '?').join(', ');
     final rule = switch (p.type) {
       PromotionType.percentOff => '${((p.percentBp ?? 0) / 100).toStringAsFixed(0)}% en $names',
-      PromotionType.buyXGetY => 'Compra ${p.buyQty} y lleva ${p.freeQty} gratis · $names',
+      PromotionType.buyXGetY => 'Compra ${p.buyQty} y lleva ${p.freeQty} gratis en $names',
       PromotionType.fixedBundle =>
         '${p.products.entries.map((e) => '${e.value}× ${store.productById(e.key)?.name ?? '?'}').join(' + ')} '
             'por ${formatMoney(p.bundlePriceCents ?? 0)}',
     };
     final days = p.weekdaysMask == 127
         ? ''
-        : ' · ${[for (var i = 0; i < 7; i++) if (p.weekdaysMask & (1 << i) != 0) _weekdayLabels[i]].join('')}';
-    final hours = p.startTime == null && p.endTime == null ? '' : ' · ${p.startTime ?? '00:00'}–${p.endTime ?? '23:59'}';
+        : ', días ${[for (var i = 0; i < 7; i++) if (p.weekdaysMask & (1 << i) != 0) _weekdayLabels[i]].join('')}';
+    final hours = p.startTime == null && p.endTime == null ? '' : ', de ${p.startTime ?? '00:00'} a ${p.endTime ?? '23:59'}';
     return '$rule$days$hours';
   }
 
@@ -82,7 +82,7 @@ class PromocionesScreen extends StatelessWidget {
                       ),
                     ),
                     if (!p.active)
-                      const StatusPill('Inactiva', background: PColors.beigeOscuro)
+                      const StatusPill('Inactiva', background: PColors.rellenoOscuro)
                     else if (promotionIsActiveAt(p, now))
                       const StatusPill('Vigente ahora', background: Color(0xFFDDF5E4), foreground: PColors.verde),
                   ],

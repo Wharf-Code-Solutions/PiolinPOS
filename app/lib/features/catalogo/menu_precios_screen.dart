@@ -52,37 +52,22 @@ class _MenuPreciosScreenState extends State<MenuPreciosScreen> {
     return Scaffold(
       appBar: const PiolinAppBar(
         title: 'Menú y precios',
+        subtitle: 'Cambia un precio tocándolo',
         showBack: true,
         showSync: false,
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-nuevo-producto',
+        backgroundColor: PColors.rojo,
+        foregroundColor: PColors.blanco,
+        shape: RoundedRectangleBorder(borderRadius: PRadius.cardBr),
+        onPressed: () => context.push(Routes.nuevoProducto),
+        icon: const Icon(Icons.add),
+        label: Text('Nuevo producto', style: PText.button()),
+      ),
       body: ListView(
-        padding: const EdgeInsets.only(top: 12, bottom: 24),
+        padding: const EdgeInsets.only(top: 12, bottom: 96),
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Catálogo y Disponibilidad', style: PText.headlineLg()),
-                      Text('Modificación rápida en caliente', style: PText.label(color: PColors.gris)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                PButton(
-                  label: 'Nuevo producto',
-                  icon: Icons.add,
-                  expand: false,
-                  height: 52,
-                  onPressed: () => context.push(Routes.nuevoProducto),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Wrap(spacing: 8, runSpacing: 8, children: [
@@ -121,54 +106,27 @@ class _MenuPreciosScreenState extends State<MenuPreciosScreen> {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 6,
-                        height: 22,
-                        decoration: BoxDecoration(color: PColors.morado, borderRadius: PRadius.pill),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(category.name.toUpperCase(), style: PText.sectionHeader())),
-                      StatusPill('$available en pantalla', background: PColors.moradoSuave, foreground: PColors.morado),
+                      Expanded(child: Text(category.name, style: PText.sectionHeader())),
+                      Text(available == 1 ? '1 a la venta' : '$available a la venta', style: PText.bodyMd(color: PColors.gris)),
                     ],
                   ),
                   const SizedBox(height: 12),
                   if (products.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text('Sin productos', style: PText.bodyMd(color: PColors.gris)),
+                      child: Text('Esta categoría no tiene productos.', style: PText.bodyMd(color: PColors.gris)),
                     ),
                   for (final p in products) _ProductPriceRow(key: ValueKey(p.id), product: p),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.price_change,
-                    iconColor: PColors.morado,
-                    title: 'Ajustes hoy',
-                    value: '${store.priceChangesToday}',
-                    valueColor: PColors.tinta,
-                    caption: 'precios cambiados',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.inventory_2,
-                    iconColor: PColors.rojo,
-                    title: 'Sin stock',
-                    value: '${store.unavailableCount}',
-                    valueColor: PColors.rojo,
-                    caption: store.unavailableCount == 1 ? 'platillo bloqueado' : 'platillos bloqueados',
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: Text(
+              '${store.priceChangesToday == 1 ? 'Hoy cambiaste 1 precio' : 'Hoy cambiaste ${store.priceChangesToday} precios'}. '
+              '${store.unavailableCount == 1 ? '1 producto agotado' : '${store.unavailableCount} productos agotados'}.',
+              style: PText.bodyMd(color: PColors.gris),
             ),
           ),
         ],
@@ -234,7 +192,7 @@ class _ProductPriceRowState extends State<_ProductPriceRow> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: off ? PColors.beigeOscuro : PColors.beige,
+              color: off ? PColors.rellenoOscuro : PColors.relleno,
               borderRadius: PRadius.cardBr,
             ),
             child: Row(
@@ -311,7 +269,7 @@ class _ProductPriceRowState extends State<_ProductPriceRow> {
           ),
           const SizedBox(height: 6),
           Text(
-            off ? 'Agotado hoy (No vendible)' : 'Disponible en terminal',
+            off ? 'Agotado: no aparece para vender' : 'A la venta',
             style: PText.label(color: off ? PColors.rojo : PColors.morado, weight: FontWeight.w700),
           ),
         ],
@@ -320,47 +278,3 @@ class _ProductPriceRowState extends State<_ProductPriceRow> {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.value,
-    required this.valueColor,
-    required this.caption,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String value;
-  final Color valueColor;
-  final String caption;
-
-  @override
-  Widget build(BuildContext context) {
-    return PCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Icon(icon, color: iconColor, size: 22),
-            const SizedBox(width: 8),
-            Expanded(child: Text(title.toUpperCase(), style: PText.label(color: PColors.tinta, weight: FontWeight.w700))),
-          ]),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(value, style: PText.priceLg(color: valueColor).copyWith(fontSize: 28)),
-              const SizedBox(width: 6),
-              Flexible(child: Text(caption, style: PText.bodyMd(color: PColors.gris))),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}

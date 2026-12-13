@@ -17,7 +17,7 @@ Leyenda: ✔ implementado · ⏸ en espera · ◐ en curso · ☐ pendiente.
 
 ## Estado al 2026-12-13
 
-- Funcionalidad: F0–F2 y F4–F6 completas (salvo F0.6 y F4.5). F3 y F6.4 en espera.
+- Funcionalidad: F0–F2 y F4–F6 completas (salvo F4.5). F3 y F6.4 en espera.
 - **Repositorio**: último commit/push a `origin/main` el 2026-11-17. Los cambios del 2026-11-29
   (migración 2 del esquema, bebidas, ajustes en pedidos/cobro/turno/cuentas, `store_test.dart`)
   **no están versionados**.
@@ -35,7 +35,7 @@ Leyenda: ✔ implementado · ⏸ en espera · ◐ en curso · ☐ pendiente.
 | F0.3 | Esquema SQLite con triggers e índices | ✔ |
 | F0.4 | Store respaldado por SQLite (reemplaza datos en memoria) | ✔ |
 | F0.5 | Migraciones versionadas (`schemaVersion` + `migrations`) | ✔ (migración 2: categoría `inv-bebidas`, 2026-11-29) |
-| F0.6 | Fuentes sin internet | ☐ `google_fonts` las guarda tras el primer arranque con internet; empaquetarlas si se requiere arranque 100 % offline |
+| F0.6 | Fuentes sin internet | ✔ 2026-12-13: Archivo y Archivo Narrow empaquetadas en `assets/google_fonts/` (OFL), sin descarga en tiempo de ejecución |
 
 ## F1 · Pedidos
 | # | Tarea | Req. | Estado |
@@ -92,6 +92,7 @@ Leyenda: ✔ implementado · ⏸ en espera · ◐ en curso · ☐ pendiente.
 |---|---|---|
 | F7.0 | Commit y push de los cambios del 2026-11-29 | ☐ |
 | F7.1 | Ícono y logo | ✔ (diseño provisional propio; ver nota) |
+| F7.8 | Renovación visual y de textos (`design/DESIGN.md`) | ✔ 2026-12-13: paleta fría sin crema, Archivo/Archivo Narrow, etiqueta de precio, inventario en lista compacta, textos en español llano |
 | F7.2 | `applicationId`, nombre visible, versión 1.0.0+1 | ✔ |
 | F7.3 | Firma de release (`scripts/generar_keystore.sh`) | ☐ generar la llave y respaldar `.jks` + contraseña en dos lugares |
 | F7.4 | Build ofuscado (`scripts/build_release.sh`) | ✔ script listo · ☐ generar `dist/elpiolin-pos-1.0.0+1.apk` con la llave de release |
@@ -106,7 +107,7 @@ Leyenda: ✔ implementado · ⏸ en espera · ◐ en curso · ☐ pendiente.
 |---|---|---|
 | F8.1 | Pruebas de dominio (precios, promociones, vigencia, dinero) | ✔ `test/pricing_test.dart`, `test/widget_test.dart` |
 | F8.2 | Pruebas de integración sobre SQLite | ✔ `test/store_test.dart` |
-| F8.3 | Pruebas en el teléfono de pruebas (sin internet, reinicio, corte, respaldo) | ◐ se delega a Claude Code vía `adb` + `integration_test` |
+| F8.3 | Pruebas en el teléfono de pruebas (sin internet, reinicio, corte, respaldo) | ◐ 2026-12-13: `integration_test` 6/6, modo avión, reinicio y actualización ✔; 3 bugs corregidos (diálogos, "Agotado" por conteo, escáner en release por R8). ☐ Respaldo/restauración en Drive bloqueado por F4.5. Ver `docs/pruebas/reporte-pruebas-telefono.md` |
 | F8.4 | Piloto de 1 semana en el local | ☐ |
 | F8.5 | Carga del catálogo real | ◐ bebidas capturadas sin precio; faltan precios, dudas de envase, tacos, tortas, antojitos e insumos (P5) |
 | F8.6 | Manual de usuario | ✔ `docs/manual-usuario.md` |
@@ -118,7 +119,7 @@ Leyenda: ✔ implementado · ⏸ en espera · ◐ en curso · ☐ pendiente.
 2. `flutter analyze` / `flutter test` en verde.
 3. Generar llave de release y respaldarla (F7.3) → registrar SHA-1 y OAuth de Drive (F4.5).
 4. `scripts/build_release.sh` → APK firmado en `dist/` (F7.4).
-5. Pruebas en el teléfono de pruebas: flujo completo, modo avión, reinicio con cuentas abiertas,
-   respaldo/restauración (F8.3).
+5. Pruebas en el teléfono de pruebas (F8.3): ✔ flujo completo, modo avión, reinicio y actualización
+   (2026-12-13); ☐ respaldo/restauración tras F4.5 y repetir con el APK firmado con la llave de release.
 6. Sesión con el cliente: precios de bebidas, dudas de envase y resto del menú (F8.5).
 7. Piloto de 1 semana y acta de entrega (F8.4, F8.7).

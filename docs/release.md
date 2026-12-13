@@ -44,6 +44,7 @@ O copia el APK al celular y ábrelo (permite "Instalar apps de origen desconocid
 - [ ] APK firmado con la llave de release (no la de debug).
 - [ ] Respaldo probado: conectar cuenta, respaldar y restaurar en un celular de prueba.
 - [ ] Prueba sin internet: tomar pedido, cobrar y hacer corte en modo avión.
+- [ ] Escáner: la cámara abre en el APK de release (regla de R8 en `app/android/app/proguard-rules.pro`).
 - [ ] Reiniciar el celular con cuentas abiertas: siguen ahí al volver a abrir la app.
 - [ ] Catálogo real cargado (productos, precios, insumos).
 - [ ] Manual de usuario entregado (`docs/manual-usuario.md`).

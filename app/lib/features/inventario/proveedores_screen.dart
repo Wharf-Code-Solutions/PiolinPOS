@@ -55,7 +55,7 @@ class ProveedoresScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (!s.active) const StatusPill('Inactivo', background: PColors.beigeOscuro),
+                    if (!s.active) const StatusPill('Inactivo', background: PColors.rellenoOscuro),
                   ],
                 ),
               ),

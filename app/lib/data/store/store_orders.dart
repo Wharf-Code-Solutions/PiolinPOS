@@ -32,7 +32,7 @@ extension PosStoreOrders on PosStore {
     final key = _lineKey(p, modifiers);
     _cart.update(key, (l) => l..qty += 1,
         ifAbsent: () => CartLine(key: key, product: p, modifiers: List.unmodifiable(modifiers)));
-    _changed();
+    _cartChanged();
   }
 
   /// Agrega [qty] piezas con los mismos modificadores y, si se da, la nota de la línea.
@@ -43,14 +43,14 @@ extension PosStoreOrders on PosStore {
         key, () => CartLine(key: key, product: p, qty: 0, modifiers: List.unmodifiable(modifiers)));
     line.qty += qty;
     if (note.trim().isNotEmpty) line.note = note.trim();
-    _changed();
+    _cartChanged();
   }
 
   void incrementLine(String key) {
     final line = _cart[key];
     if (line == null) return;
     line.qty += 1;
-    _changed();
+    _cartChanged();
   }
 
   void decrementLine(String key) {
@@ -58,7 +58,7 @@ extension PosStoreOrders on PosStore {
     if (line == null) return;
     line.qty -= 1;
     if (line.qty <= 0) _cart.remove(key);
-    _changed();
+    _cartChanged();
   }
 
   /// Quita una pieza de la última línea agregada de ese producto.
@@ -72,12 +72,12 @@ extension PosStoreOrders on PosStore {
     final line = _cart[key];
     if (line == null) return;
     line.note = note.trim();
-    _changed();
+    _cartChanged();
   }
 
   void setCustomerName(String name) {
     customerName = name;
-    _changed();
+    _cartChanged();
   }
 
   void clearCart() {
@@ -246,19 +246,21 @@ extension PosStoreOrders on PosStore {
     }
     if (order.lines.any((l) => productById(l.productId)?.tracksInventory ?? false)) {
       await _reloadInventory();
-      _autoMarkSoldOut();
+      await _autoMarkSoldOut();
     }
     _changed();
   }
 
   /// Productos ligados a un insumo agotado se marcan como no disponibles.
-  void _autoMarkSoldOut() {
+  /// Se llama tras cualquier salida de inventario (venta, ajuste, merma o conteo físico).
+  Future<void> _autoMarkSoldOut() async {
     final byId = {for (final i in inventory) i.id: i};
     for (final p in products) {
       final item = p.inventoryItemId == null ? null : byId[p.inventoryItemId];
       if (item != null && item.stockMilli < p.consumeQtyMilli && p.available) {
         p.available = false;
-        repo.saveProduct(p);
+        await repo.saveProduct(p);
+        _cart.removeWhere((_, l) => l.product.id == p.id);
       }
     }
   }

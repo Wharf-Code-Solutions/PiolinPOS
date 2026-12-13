@@ -91,8 +91,8 @@ class _ConteoScreenState extends State<ConteoScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(i.name, style: PText.bodyLg(weight: FontWeight.w700)),
-                                Text('Sistema: ${formatQty(i.stockMilli)} ${i.unit.short}'
-                                    '${i.toleranceBp > 0 ? ' · tolerancia ${(i.toleranceBp / 100).toStringAsFixed(0)}%' : ''}',
+                                Text('Según la app: ${formatQty(i.stockMilli)} ${i.unit.short}'
+                                    '${i.toleranceBp > 0 ? ' (tolerancia ${(i.toleranceBp / 100).toStringAsFixed(0)}%)' : ''}',
                                     style: PText.bodyMd(color: PColors.gris)),
                                 _DiffLabel(item: i, controller: _ctrl(i.id)),
                               ],

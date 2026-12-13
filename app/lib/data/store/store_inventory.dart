@@ -58,6 +58,7 @@ extension PosStoreInventory on PosStore {
     if (deltaMilli == 0) return;
     await repo.addMovement(item.id, type, deltaMilli, note: note);
     await _reloadInventory();
+    await _autoMarkSoldOut();
     _changed();
   }
 
@@ -66,6 +67,7 @@ extension PosStoreInventory on PosStore {
     if (counted.isEmpty) return;
     await repo.applyStockCount(counted, notes: notes);
     await _reloadInventory();
+    await _autoMarkSoldOut();
     _changed();
   }
 

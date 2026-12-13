@@ -62,7 +62,7 @@ class ModificadoresScreen extends StatelessWidget {
                         children: [
                           Text(g.name,
                               style: PText.bodyLg(weight: FontWeight.w700, color: g.active ? PColors.tinta : PColors.gris)),
-                          Text('${g.ruleLabel} · ${g.activeModifiers.map((m) => m.name).join(', ')}',
+                          Text('${g.ruleLabel}: ${g.activeModifiers.map((m) => m.name).join(', ')}',
                               maxLines: 2, overflow: TextOverflow.ellipsis, style: PText.bodyMd(color: PColors.gris)),
                           Text(
                             '${store.products.where((p) => p.active && p.modifierGroupIds.contains(g.id)).length} productos',
@@ -71,7 +71,7 @@ class ModificadoresScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (!g.active) const StatusPill('Inactivo', background: PColors.beigeOscuro),
+                    if (!g.active) const StatusPill('Inactivo', background: PColors.rellenoOscuro),
                     const Icon(Icons.chevron_right, color: PColors.gris),
                   ],
                 ),

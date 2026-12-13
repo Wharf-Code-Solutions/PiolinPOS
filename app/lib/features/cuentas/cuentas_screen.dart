@@ -19,134 +19,129 @@ class CuentasScreen extends StatelessWidget {
     final store = StoreScope.of(context);
     final open = store.openOrders;
     final paid = store.paidOrders;
+    final cancelled = store.cancelledOrders.length;
 
     return Scaffold(
-      appBar: const PiolinAppBar(title: 'El Piolín', subtitle: 'Cuentas', pill: ShiftOpenPill()),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-nuevo-pedido',
-        backgroundColor: PColors.rojo,
-        foregroundColor: PColors.blanco,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: PRadius.cardBr),
-        onPressed: () {
-          if (!store.hasOpenShift) {
-            context.push(Routes.turno);
-            return;
-          }
-          if (store.cartTargetOrderId != null) store.clearCart();
-          context.go(Routes.menu);
-        },
-        icon: const Icon(Icons.add),
-        label: Text('Nuevo pedido', style: PText.button()),
-      ),
+      appBar: const PiolinAppBar(title: 'Cuentas', pill: ShiftOpenPill()),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
         children: [
           _ShiftSummary(
             hasShift: store.hasOpenShift,
-            openCount: open.length,
             paidCents: store.todayPaidCents,
             paidCount: paid.length,
             pendingPrints: open.fold(0, (a, o) => a + o.pendingPrintRounds),
           ),
           const SizedBox(height: 20),
-          SectionHeader(
-            'Cuentas abiertas (${open.length})',
-            trailing: Text('Toca para ver detalle', style: PText.label()),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: SectionHeader('Abiertas (${open.length})'),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           if (open.isEmpty)
             const EmptyState(
               icon: Icons.receipt_long,
-              title: 'Sin cuentas abiertas',
-              message: 'Crea un pedido con el botón rojo',
+              title: 'No hay cuentas abiertas',
+              message: 'Toca "Nuevo pedido" para tomar la primera.',
             )
           else
             for (final o in open) ...[
               _OpenOrderCard(order: o),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
             ],
           if (paid.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            SectionHeader('Cobradas en el turno (${paid.length})', color: PColors.gris),
-            const SizedBox(height: 12),
-            for (final o in paid) ...[
-              _PaidOrderTile(order: o),
-              const SizedBox(height: 8),
-            ],
+            const SizedBox(height: 14),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: SectionHeader('Cobradas (${paid.length})', color: PColors.gris),
+            ),
+            const SizedBox(height: 8),
+            PListSurface(children: [for (final o in paid) _PaidOrderRow(order: o)]),
           ],
-          if (store.cancelledOrders.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text('${store.cancelledOrders.length} cuenta(s) cancelada(s) en el turno',
-                style: PText.label(color: PColors.gris)),
-          ],
+          if (cancelled > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+              child: Text(
+                  cancelled == 1 ? '1 cuenta cancelada en este turno' : '$cancelled cuentas canceladas en este turno',
+                  style: PText.bodyMd(color: PColors.gris)),
+            ),
         ],
       ),
     );
   }
 }
 
+/// Botón "Nuevo pedido". Lo coloca ShellScaffold (ver ahí por qué).
+class NuevoPedidoFab extends StatelessWidget {
+  const NuevoPedidoFab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    return FloatingActionButton.extended(
+      heroTag: 'fab-nuevo-pedido',
+      backgroundColor: PColors.rojo,
+      foregroundColor: PColors.blanco,
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: PRadius.cardBr),
+      onPressed: () {
+        if (!store.hasOpenShift) {
+          context.push(Routes.turno);
+          return;
+        }
+        if (store.cartTargetOrderId != null) store.clearCart();
+        context.go(Routes.menu);
+      },
+      icon: const Icon(Icons.add),
+      label: Text('Nuevo pedido', style: PText.button()),
+    );
+  }
+}
+
+/// Resumen del turno: una franja, no una tarjeta de héroe. Toca para ir a Turno y caja.
 class _ShiftSummary extends StatelessWidget {
   const _ShiftSummary({
     required this.hasShift,
-    required this.openCount,
     required this.paidCents,
     required this.paidCount,
     required this.pendingPrints,
   });
 
   final bool hasShift;
-  final int openCount;
   final int paidCents;
   final int paidCount;
   final int pendingPrints;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: PColors.morado,
-      borderRadius: PRadius.cardBr,
-      child: InkWell(
-        borderRadius: PRadius.cardBr,
-        onTap: () => context.push(Routes.turno),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(hasShift ? 'VENDIDO EN EL TURNO' : 'TURNO CERRADO',
-                        style: PText.label(color: PColors.moradoSuave)),
-                    const SizedBox(height: 4),
-                    Text(formatMoney(paidCents), style: PText.priceLg(color: PColors.amarillo)),
-                    Text(hasShift ? '$paidCount cuentas cobradas · ver corte' : 'Toca para abrir el turno',
-                        style: PText.bodyMd(color: PColors.moradoSuave)),
-                    if (pendingPrints > 0) ...[
-                      const SizedBox(height: 8),
-                      StatusPill(
-                        '$pendingPrints comanda${pendingPrints == 1 ? '' : 's'} sin imprimir',
-                        icon: Icons.print,
-                        background: PColors.offlineBg,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(color: PColors.moradoProfundo, borderRadius: PRadius.cardBr),
-                child: Column(
-                  children: [
-                    Text('$openCount', style: PText.priceLg(color: PColors.blanco)),
-                    Text('abiertas', style: PText.label(color: PColors.moradoSuave)),
-                  ],
-                ),
-              ),
-            ],
+    return PCard(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      onTap: () => context.push(Routes.turno),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(hasShift ? 'Ventas del turno' : 'Turno cerrado', style: PText.bodyMd(color: PColors.gris)),
+                Text(formatMoney(paidCents), style: PText.priceLg()),
+                if (hasShift)
+                  Text(paidCount == 1 ? '1 cuenta cobrada' : '$paidCount cuentas cobradas',
+                      style: PText.bodyMd(color: PColors.gris)),
+                if (pendingPrints > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      pendingPrints == 1 ? '1 comanda sin imprimir' : '$pendingPrints comandas sin imprimir',
+                      style: PText.bodyMd(color: const Color(0xFF8A4300), weight: FontWeight.w600),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
+          Text(hasShift ? 'Ver corte' : 'Abrir turno', style: PText.bodyMd(color: PColors.morado, weight: FontWeight.w700)),
+          const Icon(Icons.chevron_right, color: PColors.morado),
+        ],
       ),
     );
   }
@@ -160,83 +155,81 @@ class _OpenOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.read(context);
-    final minutes = DateTime.now().difference(order.createdAt).inMinutes;
-    final summary = order.lines.map((l) => '${l.qty}× ${l.name}').join(' · ');
+    final summary = order.lines.map((l) => '${l.qty}× ${l.name}').join(', ');
     return PCard(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.zero,
       onTap: () => context.push(Routes.cuenta(order.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              StatusPill(order.folio, background: PColors.moradoSuave, foreground: PColors.morado),
-              const SizedBox(width: 8),
-              StatusPill(
-                order.destination.pill,
-                icon: order.destination.icon,
-                background: order.destination == OrderDestination.local ? PColors.amarillo : PColors.beige,
-              ),
-              if (order.channel == OrderChannel.whatsapp) ...[
-                const SizedBox(width: 6),
-                const StatusPill('WhatsApp', icon: Icons.chat, background: Color(0xFFDDF5E4), foreground: PColors.verde),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 64,
+                  child: Text(order.folio, style: PText.headlineMd(color: PColors.morado)),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Expanded(
+                          child: Text(order.customer,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: PText.bodyLg(weight: FontWeight.w700)),
+                        ),
+                        _Elapsed(createdAt: order.createdAt),
+                      ]),
+                      const SizedBox(height: 2),
+                      Text(summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: PText.bodyMd(color: PColors.gris)),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, children: [
+                        StatusPill(order.destination.pill, background: PColors.rellenoOscuro),
+                        if (order.channel == OrderChannel.whatsapp)
+                          const StatusPill('WhatsApp', background: Color(0xFFDDF2E4), foreground: PColors.verde),
+                        if (order.rounds.length > 1)
+                          StatusPill('${order.rounds.length} rondas', background: PColors.moradoSuave, foreground: PColors.morado),
+                      ]),
+                    ],
+                  ),
+                ),
               ],
-            ],
+            ),
           ),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-              child: Text(order.customer,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: PText.bodyLg(weight: FontWeight.w700)),
-            ),
-            const SizedBox(width: 8),
-            _ElapsedPill(minutes: minutes, createdAt: order.createdAt),
-          ]),
-          const SizedBox(height: 2),
-          Text(summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: PText.bodyMd(color: PColors.gris)),
-          if (order.rounds.length > 1)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('${order.rounds.length} rondas', style: PText.label(color: PColors.morado)),
-            ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Text('${order.itemCount} prod.', style: PText.label()),
-              if (order.pendingPrintRounds > 0) ...[
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+            child: Row(
+              children: [
+                PriceTag(formatMoney(order.subtotalCents)),
                 const SizedBox(width: 8),
-                const Icon(Icons.print_disabled, size: 14, color: Color(0xFF8A4300)),
-                const SizedBox(width: 4),
-                Text('Sin imprimir', style: PText.label(color: const Color(0xFF8A4300), weight: FontWeight.w700)),
+                Expanded(
+                  child: PButton(
+                    label: 'Agregar',
+                    height: 44,
+                    dense: true,
+                    variant: PButtonVariant.ghost,
+                    onPressed: () {
+                      store.startAddingTo(order);
+                      context.go(Routes.menu);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: PButton(
+                    label: 'Cobrar',
+                    height: 44,
+                    dense: true,
+                    onPressed: () => context.push(Routes.cobrar(order.id)),
+                  ),
+                ),
               ],
-              const Spacer(),
-              Text(formatMoney(order.subtotalCents), style: PText.priceLg()),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: PButton(
-                  label: 'Agregar',
-                  icon: Icons.add,
-                  height: 48,
-                  variant: PButtonVariant.ghost,
-                  onPressed: () {
-                    store.startAddingTo(order);
-                    context.go(Routes.menu);
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: PButton(
-                  label: 'Cobrar',
-                  height: 48,
-                  onPressed: () => context.push(Routes.cobrar(order.id)),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -244,48 +237,48 @@ class _OpenOrderCard extends StatelessWidget {
   }
 }
 
-/// Tiempo desde que se abrió la cuenta: verde < 10 min, amarillo < 20 min, naranja después.
-class _ElapsedPill extends StatelessWidget {
-  const _ElapsedPill({required this.minutes, required this.createdAt});
+/// Tiempo desde que se abrió la cuenta: el color cambia a los 10 y 20 minutos.
+class _Elapsed extends StatelessWidget {
+  const _Elapsed({required this.createdAt});
 
-  final int minutes;
   final DateTime createdAt;
 
   @override
   Widget build(BuildContext context) {
-    final (Color bg, Color fg) = minutes < 10
-        ? (const Color(0xFFDCF1E3), const Color(0xFF1D6B3C))
+    final minutes = DateTime.now().difference(createdAt).inMinutes;
+    final color = minutes < 10
+        ? PColors.gris
         : minutes < 20
-            ? (PColors.offlineBg, const Color(0xFF6F5D00))
-            : (const Color(0xFFFDE2CC), const Color(0xFF8A4300));
-    return StatusPill(minutes < 60 ? '$minutes min' : formatTime(createdAt),
-        icon: Icons.schedule, background: bg, foreground: fg);
+            ? const Color(0xFF8A6D00)
+            : const Color(0xFFB0430A);
+    return Text(minutes < 60 ? '$minutes min' : formatTime(createdAt),
+        style: PText.bodyMd(color: color, weight: FontWeight.w600));
   }
 }
 
-class _PaidOrderTile extends StatelessWidget {
-  const _PaidOrderTile({required this.order});
+class _PaidOrderRow extends StatelessWidget {
+  const _PaidOrderRow({required this.order});
 
   final Order order;
 
   @override
   Widget build(BuildContext context) {
-    return PCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    return InkWell(
       onTap: () => context.push(Routes.cuenta(order.id)),
-      child: Row(
-        children: [
-          const Icon(Icons.check_circle, color: PColors.verde, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text('${order.folio} · ${order.customer}',
-                style: PText.bodyMd(weight: FontWeight.w600), overflow: TextOverflow.ellipsis),
-          ),
-          Icon(order.isMixedPayment ? Icons.call_split : (order.paymentMethod?.icon ?? Icons.payments),
-              size: 16, color: PColors.gris),
-          const SizedBox(width: 8),
-          Text(formatMoney(order.totalCents), style: PText.priceSm(color: PColors.verde)),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            SizedBox(width: 56, child: Text(order.folio, style: PText.bodyMd(color: PColors.gris, weight: FontWeight.w700))),
+            Expanded(
+              child: Text(order.customer, style: PText.bodyMd(weight: FontWeight.w600), overflow: TextOverflow.ellipsis),
+            ),
+            Icon(order.isMixedPayment ? Icons.call_split : (order.paymentMethod?.icon ?? Icons.payments),
+                size: 16, color: PColors.gris),
+            const SizedBox(width: 8),
+            Text(formatMoney(order.totalCents), style: PText.priceSm(color: PColors.verde)),
+          ],
+        ),
       ),
     );
   }

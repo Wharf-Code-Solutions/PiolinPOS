@@ -71,10 +71,10 @@ class _CobrarScreenState extends State<CobrarScreen> {
   }
 
   Future<void> _customDiscount() async {
-    final ctrl = TextEditingController(text: _discountPct > 0 && !_quickDiscounts.contains(_discountPct) ? '$_discountPct' : '');
+    final initial = _discountPct > 0 && !_quickDiscounts.contains(_discountPct) ? '$_discountPct' : '';
     final value = await showDialog<int>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (_) => WithTextController(text: initial, builder: (ctx, ctrl) => AlertDialog(
         title: Text('Descuento personalizado', style: PText.headlineMd()),
         content: TextField(
           controller: ctrl,
@@ -93,9 +93,8 @@ class _CobrarScreenState extends State<CobrarScreen> {
             child: const Text('Aplicar'),
           ),
         ],
-      ),
+      )),
     );
-    ctrl.dispose();
     if (value != null) setState(() => _discountPct = value);
   }
 
@@ -137,7 +136,7 @@ class _CobrarScreenState extends State<CobrarScreen> {
     if (!mounted) return;
     setState(() => _paying = false);
     if (!ok) return;
-    showInfoSnack(context, 'Pago de ${formatMoney(total)} registrado · ${order.folio}', icon: Icons.done_all);
+    showInfoSnack(context, '${order.folio} cobrada: ${formatMoney(total)}', icon: Icons.done_all);
     context.go(Routes.cuentas);
   }
 
@@ -169,27 +168,21 @@ class _CobrarScreenState extends State<CobrarScreen> {
     final canPay = !_paying && reasonOk && mixOk && cashOk && total >= 0;
 
     return Scaffold(
-      appBar: const PiolinAppBar(
-        title: 'Cobro y Liquidación',
+      appBar: PiolinAppBar(
+        title: 'Cobrar ${order.folio}',
+        subtitle: '${order.customer}, ${order.destination.pill.toLowerCase()}',
         showBack: true,
         showSync: false,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
         children: [
           PCard(
             child: Column(
               children: [
-                Row(children: [
-                  StatusPill(order.folio, background: PColors.moradoSuave, foreground: PColors.morado),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text('${order.customer} · ${order.destination.pill}',
-                        overflow: TextOverflow.ellipsis, style: PText.bodyMd(color: PColors.gris)),
-                  ),
-                ]),
-                const SizedBox(height: 12),
-                _AmountRow(label: 'Subtotal (${order.itemCount} productos)', cents: q.subtotalCents),
+                _AmountRow(
+                    label: order.itemCount == 1 ? 'Subtotal (1 producto)' : 'Subtotal (${order.itemCount} productos)',
+                    cents: q.subtotalCents),
                 for (final a in q.appliedPromotions)
                   _AmountRow(label: a.name, cents: -a.discountCents, icon: Icons.local_offer, color: PColors.verde),
                 if (q.discountCents > 0)
@@ -198,9 +191,9 @@ class _CobrarScreenState extends State<CobrarScreen> {
                 const Divider(height: 24),
                 Row(
                   children: [
-                    Text('TOTAL A COBRAR', style: PText.sectionHeader(color: PColors.gris).copyWith(fontSize: 15)),
+                    Text('Total', style: PText.headlineLg()),
                     const Spacer(),
-                    Text(formatMoney(total), style: PText.priceXl(color: PColors.moradoTinta)),
+                    PriceTag(formatMoney(total), large: true),
                   ],
                 ),
               ],
@@ -211,7 +204,7 @@ class _CobrarScreenState extends State<CobrarScreen> {
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(color: PColors.beige, borderRadius: PRadius.cardBr),
+            decoration: BoxDecoration(color: PColors.relleno, borderRadius: PRadius.cardBr),
             child: Row(
               children: [
                 for (final pct in _quickDiscounts)
@@ -221,7 +214,7 @@ class _CobrarScreenState extends State<CobrarScreen> {
                       child: _SelectBox(
                         selected: _discountPct == pct,
                         onTap: () => setState(() => _discountPct = pct),
-                        child: Text(pct == 0 ? 'Sin desc.' : '$pct%',
+                        child: Text(pct == 0 ? 'Ninguno' : '$pct%',
                             textAlign: TextAlign.center,
                             style: PText.bodyMd(
                                 color: _discountPct == pct ? PColors.morado : PColors.tinta,
@@ -267,10 +260,11 @@ class _CobrarScreenState extends State<CobrarScreen> {
             width: double.infinity,
             child: SegmentedButton<_PayMode>(
               segments: const [
-                ButtonSegment(value: _PayMode.efectivo, label: Text('Efectivo'), icon: Icon(Icons.payments)),
-                ButtonSegment(value: _PayMode.transferencia, label: Text('Transfer.'), icon: Icon(Icons.account_balance)),
-                ButtonSegment(value: _PayMode.mixto, label: Text('Mixto'), icon: Icon(Icons.call_split)),
+                ButtonSegment(value: _PayMode.efectivo, label: Text('Efectivo')),
+                ButtonSegment(value: _PayMode.transferencia, label: Text('Transferencia')),
+                ButtonSegment(value: _PayMode.mixto, label: Text('Mixto')),
               ],
+              showSelectedIcon: false,
               selected: {_mode},
               onSelectionChanged: (s) => setState(() => _mode = s.first),
             ),
@@ -287,8 +281,8 @@ class _CobrarScreenState extends State<CobrarScreen> {
                     Expanded(
                       child: Text(
                         _mode == _PayMode.mixto
-                            ? 'Monto que se paga por transferencia'
-                            : 'Confirma la transferencia en la app del banco antes de registrar el pago.',
+                            ? '¿Cuánto paga por transferencia?'
+                            : 'Revisa en la app del banco que la transferencia llegó.',
                         style: PText.bodyMd(),
                       ),
                     ),
@@ -323,8 +317,8 @@ class _CobrarScreenState extends State<CobrarScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_mode == _PayMode.mixto ? 'EFECTIVO · resta ${formatMoney(cashDue)}' : 'EFECTIVO',
-                      style: PText.label(weight: FontWeight.w700)),
+                  Text(_mode == _PayMode.mixto ? 'El resto en efectivo: ${formatMoney(cashDue)}' : '¿Con cuánto paga?',
+                      style: PText.bodyMd(weight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -379,7 +373,7 @@ class _CobrarScreenState extends State<CobrarScreen> {
             ),
           const SizedBox(height: 24),
           PButton(
-            label: _paying ? 'Registrando…' : 'COBRAR Y REGISTRAR PAGO',
+            label: _paying ? 'Cobrando…' : 'Cobrar ${formatMoney(total)}',
             icon: Icons.point_of_sale,
             height: 64,
             onPressed: canPay ? () => _pay(order, total) : null,
@@ -430,7 +424,7 @@ class _SelectBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? PColors.moradoSuave : (filled ? PColors.beige : PColors.blanco);
+    final bg = selected ? PColors.moradoSuave : (filled ? PColors.relleno : PColors.blanco);
     return Material(
       color: bg,
       shape: RoundedRectangleBorder(
@@ -455,7 +449,7 @@ class _ChangeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final short = hasInput && changeCents < 0;
-    final bg = !hasInput ? PColors.beige : (short ? PColors.errorBg : const Color(0xFFDCF1E3));
+    final bg = !hasInput ? PColors.relleno : (short ? PColors.errorBg : const Color(0xFFDCF1E3));
     final fg = !hasInput ? PColors.gris : (short ? const Color(0xFF93000A) : const Color(0xFF1D6B3C));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),

@@ -238,7 +238,7 @@ class _CompraSheetState extends State<_CompraSheet> {
               ),
             const SizedBox(height: 12),
             PButton(
-              label: _saving ? 'Guardando…' : 'Guardar compra · ${formatMoney(_total)}',
+              label: _saving ? 'Guardando…' : 'Guardar compra de ${formatMoney(_total)}',
               icon: Icons.check,
               onPressed: _saving ? null : _save,
             ),

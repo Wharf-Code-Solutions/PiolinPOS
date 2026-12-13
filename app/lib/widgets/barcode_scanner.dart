@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../app/theme.dart';
 import 'common.dart';
+import 'dialogs.dart';
 
 /// Abre la cámara y regresa el primer código leído (R2). Permite captura manual.
 Future<String?> scanBarcode(BuildContext context, {String title = 'Escanear código'}) {
@@ -42,10 +43,9 @@ class _ScannerPageState extends State<_ScannerPage> {
   }
 
   Future<void> _manual() async {
-    final ctrl = TextEditingController();
     final code = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (_) => WithTextController(builder: (ctx, ctrl) => AlertDialog(
         title: Text('Capturar código', style: PText.headlineMd()),
         content: TextField(
           controller: ctrl,
@@ -58,9 +58,8 @@ class _ScannerPageState extends State<_ScannerPage> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Usar')),
         ],
-      ),
+      )),
     );
-    ctrl.dispose();
     if (code != null) _finish(code);
   }
 

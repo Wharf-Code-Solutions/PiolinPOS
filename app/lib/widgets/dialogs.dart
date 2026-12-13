@@ -14,7 +14,7 @@ Future<bool> runGuarded(BuildContext context, Future<void> Function() action, {S
     if (success != null) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(success)));
+        ..showSnackBar(SnackBar(duration: snackDuration, content: Text(success)));
     }
     return true;
   } catch (e, s) {
@@ -65,10 +65,9 @@ Future<String?> askText(
   bool required = true,
   int maxLength = 80,
 }) async {
-  final ctrl = TextEditingController(text: initial);
   final result = await showDialog<String>(
     context: context,
-    builder: (ctx) => StatefulBuilder(
+    builder: (_) => WithTextController(text: initial, builder: (ctx, ctrl) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
         title: Text(title, style: PText.headlineMd()),
         content: Column(
@@ -106,18 +105,17 @@ Future<String?> askText(
           ),
         ],
       ),
-    ),
+    )),
   );
-  ctrl.dispose();
   return result;
 }
 
 /// Pide un monto en pesos. Regresa centavos o null.
 Future<int?> askMoney(BuildContext context, {required String title, String? message, int? initialCents}) async {
-  final ctrl = TextEditingController(text: initialCents == null ? '' : centsToInput(initialCents));
   final result = await showDialog<int>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (_) => WithTextController(
+        text: initialCents == null ? '' : centsToInput(initialCents), builder: (ctx, ctrl) => AlertDialog(
       title: Text(title, style: PText.headlineMd()),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -146,10 +144,36 @@ Future<int?> askMoney(BuildContext context, {required String title, String? mess
           child: const Text('Aceptar'),
         ),
       ],
-    ),
+    )),
   );
-  ctrl.dispose();
   return result;
+}
+
+/// Crea el [TextEditingController] de un diálogo y lo libera cuando el diálogo se desmonta.
+///
+/// Liberarlo justo después de `await showDialog` es un error: el diálogo sigue construyéndose
+/// durante su animación de salida y usa el controlador ya liberado.
+class WithTextController extends StatefulWidget {
+  const WithTextController({super.key, this.text = '', required this.builder});
+
+  final String text;
+  final Widget Function(BuildContext context, TextEditingController controller) builder;
+
+  @override
+  State<WithTextController> createState() => _WithTextControllerState();
+}
+
+class _WithTextControllerState extends State<WithTextController> {
+  late final TextEditingController _ctrl = TextEditingController(text: widget.text);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _ctrl);
 }
 
 /// Campo de texto con etiqueta, para formularios.

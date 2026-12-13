@@ -6,7 +6,7 @@ import '../app/theme.dart';
 import '../data/pos_store.dart';
 import 'common.dart';
 
-/// Barra superior morada de 64px (DESIGN.md › Top App Bar).
+/// Barra superior morada: logo (solo en las pestañas), nombre de la pantalla y estado.
 class PiolinAppBar extends StatelessWidget implements PreferredSizeWidget {
   const PiolinAppBar({
     super.key,
@@ -53,7 +53,7 @@ class PiolinAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           else
             const SizedBox(width: 16),
-          if (showLogo) ...[const PiolinLogo(size: 40), const SizedBox(width: 12)],
+          if (showLogo && !showBack) ...[const PiolinLogo(size: 36), const SizedBox(width: 12)],
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +65,7 @@ class PiolinAppBar extends StatelessWidget implements PreferredSizeWidget {
                       child: Text(title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: PText.headlineLg(color: PColors.blanco)),
+                          style: PText.headlineLg(color: PColors.blanco).copyWith(fontSize: 26)),
                     ),
                     if (pill != null) ...[const SizedBox(width: 8), pill!],
                   ],
@@ -74,31 +74,19 @@ class PiolinAppBar extends StatelessWidget implements PreferredSizeWidget {
                   Text(subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: PText.label(color: PColors.moradoSuave, weight: FontWeight.w400).copyWith(fontSize: 13)),
+                      style: PText.bodyMd(color: PColors.moradoSuave)),
               ],
             ),
           ),
           ...actions,
           if (showSync) const _BackupStatusButton(),
           if (showAdmin)
-            Padding(
-              padding: const EdgeInsets.only(right: 12, left: 4),
-              child: Material(
-                color: PColors.moradoProfundo,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => context.push(Routes.ajustes),
-                  child: const SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Icon(Icons.settings, color: PColors.blanco, size: 22),
-                  ),
-                ),
-              ),
-            )
-          else
-            const SizedBox(width: 12),
+            IconButton(
+              tooltip: 'Ajustes',
+              icon: const Icon(Icons.settings_outlined, color: PColors.blanco),
+              onPressed: () => context.push(Routes.ajustes),
+            ),
+          const SizedBox(width: 6),
         ],
       ),
     );
@@ -123,7 +111,7 @@ class _BackupStatusButton extends StatelessWidget {
   }
 }
 
-/// Píldora del estado del turno.
+/// Estado del turno en la barra (toca para ir a Turno y caja).
 class ShiftOpenPill extends StatelessWidget {
   const ShiftOpenPill({super.key});
 
@@ -133,7 +121,7 @@ class ShiftOpenPill extends StatelessWidget {
     return GestureDetector(
       onTap: () => context.push(Routes.turno),
       child: open
-          ? const StatusPill('Abierta')
+          ? const StatusPill('Turno abierto')
           : const StatusPill('Sin turno', background: PColors.errorBg, foreground: PColors.rojo),
     );
   }

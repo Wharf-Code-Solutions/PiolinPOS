@@ -74,7 +74,7 @@ class AjustesScreen extends StatelessWidget {
           const _Tile(
             icon: Icons.print_disabled,
             title: 'Impresora Bluetooth',
-            subtitle: 'En espera · las comandas se guardan con impresión pendiente',
+            subtitle: 'En espera. Las comandas quedan guardadas para imprimirse después.',
           ),
           const SizedBox(height: 12),
           const SectionHeader('Soporte', color: PColors.gris),
@@ -102,7 +102,7 @@ class _Tile extends StatelessWidget {
       leading: Container(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(color: onTap == null ? PColors.beigeOscuro : PColors.moradoSuave, borderRadius: PRadius.cardBr),
+        decoration: BoxDecoration(color: onTap == null ? PColors.rellenoOscuro : PColors.moradoSuave, borderRadius: PRadius.cardBr),
         child: Icon(icon, color: onTap == null ? PColors.gris : PColors.morado),
       ),
       title: Text(title, style: PText.bodyLg(weight: FontWeight.w700, color: onTap == null ? PColors.gris : PColors.tinta)),

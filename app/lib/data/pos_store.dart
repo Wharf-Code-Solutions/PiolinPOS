@@ -94,10 +94,20 @@ class PosStore extends ChangeNotifier {
   /// Aumenta con cada cambio; útil para recargar consultas dependientes.
   int revision = 0;
 
+  /// Avisa solo de cambios del carrito (agregar, quitar, nota, cliente). Escúchalo con
+  /// [ListenableSelector] o [ListenableBuilder] en lugar de [StoreScope.of]: así un toque al armar
+  /// un pedido no redibuja toda la app (en un equipo de gama baja costaba hasta medio segundo).
+  final ValueNotifier<int> cartRevision = ValueNotifier(0);
+
+  /// Cambio de datos: avisa a toda la app (y también a quienes escuchan el carrito).
   void _changed() {
     revision++;
+    cartRevision.value++;
     notifyListeners();
   }
+
+  /// Cambio solo del carrito.
+  void _cartChanged() => cartRevision.value++;
 
   Future<void> _loadAll() async {
     settings = await repo.loadSettings();
@@ -140,6 +150,52 @@ class PosStore extends ChangeNotifier {
     settings[key] = value;
     _changed();
   }
+}
+
+/// Reconstruye [builder] solo cuando cambia el valor que devuelve [selector] (comparado con ==).
+class ListenableSelector<T> extends StatefulWidget {
+  const ListenableSelector({super.key, required this.listenable, required this.selector, required this.builder});
+
+  final Listenable listenable;
+  final T Function() selector;
+  final Widget Function(BuildContext context, T value) builder;
+
+  @override
+  State<ListenableSelector<T>> createState() => _ListenableSelectorState<T>();
+}
+
+class _ListenableSelectorState<T> extends State<ListenableSelector<T>> {
+  late T _value = widget.selector();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.listenable.addListener(_onChange);
+  }
+
+  @override
+  void didUpdateWidget(ListenableSelector<T> old) {
+    super.didUpdateWidget(old);
+    if (old.listenable != widget.listenable) {
+      old.listenable.removeListener(_onChange);
+      widget.listenable.addListener(_onChange);
+    }
+    _value = widget.selector();
+  }
+
+  @override
+  void dispose() {
+    widget.listenable.removeListener(_onChange);
+    super.dispose();
+  }
+
+  void _onChange() {
+    final next = widget.selector();
+    if (next != _value) setState(() => _value = next);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _value);
 }
 
 /// Expone [PosStore] al árbol y reconstruye a los dependientes cuando cambia.

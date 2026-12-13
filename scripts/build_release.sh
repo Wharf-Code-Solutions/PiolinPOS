@@ -20,6 +20,13 @@ flutter analyze
 flutter test
 flutter build apk --release --obfuscate --split-debug-info=build/symbols
 
+# El escáner (ML Kit) necesita que R8 conserve el constructor de su registrador
+# (android/app/proguard-rules.pro); sin él la cámara no abre en release.
+if ! grep -q "BarcodeRegistrar: BarcodeRegistrar()" build/app/outputs/mapping/release/seeds.txt; then
+  echo "✘ R8 eliminó el registrador de ML Kit: el escáner fallará. Revisa android/app/proguard-rules.pro"
+  exit 1
+fi
+
 mkdir -p "$ROOT/dist"
 cp build/app/outputs/flutter-apk/app-release.apk "$ROOT/dist/elpiolin-pos-${VERSION}.apk"
 echo "✔ APK listo: dist/elpiolin-pos-${VERSION}.apk"

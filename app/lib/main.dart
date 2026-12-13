@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app/app.dart';
 import 'core/error_log.dart';
@@ -6,6 +9,7 @@ import 'data/pos_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureFonts();
   await ErrorLog.init();
   try {
     final store = await PosStore.open();
@@ -14,6 +18,18 @@ Future<void> main() async {
     ErrorLog.record(e, s, context: 'Arranque');
     runApp(_StartupError(error: e));
   }
+}
+
+/// Las fuentes vienen en `assets/google_fonts/`: nunca se descargan (la app debe funcionar sin
+/// internet desde el primer arranque).
+void configureFonts() {
+  GoogleFonts.config.allowRuntimeFetching = false;
+  LicenseRegistry.addLicense(() async* {
+    for (final family in ['Archivo', 'ArchivoNarrow']) {
+      final text = await rootBundle.loadString('assets/google_fonts/OFL-$family.txt');
+      yield LicenseEntryWithLineBreaks([family], text);
+    }
+  });
 }
 
 /// Pantalla mínima si la base de datos no se pudo abrir.

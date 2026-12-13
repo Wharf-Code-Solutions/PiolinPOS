@@ -119,8 +119,8 @@ class _ModifiersSheetState extends State<_ModifiersSheet> {
                 const SizedBox(height: 20),
                 for (final g in widget.groups) ...[
                   Row(children: [
-                    Expanded(child: Text(g.name.toUpperCase(), style: PText.sectionHeader(color: PColors.morado))),
-                    Text(g.minSelect > 0 ? 'Obligatorio · ${g.ruleLabel.toLowerCase()}' : g.ruleLabel,
+                    Expanded(child: Text(g.name, style: PText.sectionHeader(color: PColors.morado))),
+                    Text(g.minSelect > 0 ? 'Obligatorio: ${g.ruleLabel.toLowerCase()}' : g.ruleLabel,
                         style: PText.label(
                             color: g.minSelect > 0 && !_groupValid(g) ? PColors.rojoPressed : PColors.gris,
                             weight: FontWeight.w700)),
@@ -160,7 +160,7 @@ class _ModifiersSheetState extends State<_ModifiersSheet> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: PButton(
-                label: 'Agregar $_qty al pedido · ${formatMoney(unit * _qty)}',
+                label: 'Agregar $_qty por ${formatMoney(unit * _qty)}',
                 onPressed: !valid
                     ? null
                     : () => Navigator.pop(
@@ -198,7 +198,7 @@ class _QtyStepper extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: PColors.crema,
+        color: PColors.fondo,
         borderRadius: PRadius.cardBr,
         border: Border.all(color: PColors.borde),
       ),

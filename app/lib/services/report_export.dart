@@ -40,7 +40,7 @@ abstract final class ReportExport {
       margin: const pw.EdgeInsets.all(36),
       build: (_) => [
         pw.Text(businessName, style: const pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
-        pw.Text('Cierre mensual · ${periodLabel(c.period)}', style: const pw.TextStyle(fontSize: 14)),
+        pw.Text('Cierre mensual de ${periodLabel(c.period)}', style: const pw.TextStyle(fontSize: 14)),
         pw.Text('Generado: ${formatDateTime(c.closedAt)}', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
         pw.SizedBox(height: 16),
         pw.Header(level: 1, text: 'Ventas'),
