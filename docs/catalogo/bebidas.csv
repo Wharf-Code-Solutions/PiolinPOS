@@ -1,0 +1,59 @@
+sku,nombre,categoria_menu,categoria_inventario,marca,presentacion_ml,envase,retornable,precio_venta,costo_compra,codigo_barras,proveedor,unidad,stock_minimo,descuenta_inventario,duda
+BEB-COCA-250,Coca-Cola 250 ml,bebidas,inv-bebidas,Coca-Cola,250,,no,,,,,pieza,,sí,¿vidrio o lata?
+BEB-COCA-355,Coca-Cola 355 ml,bebidas,inv-bebidas,Coca-Cola,355,vidrio,no,,,,,pieza,,sí,¿vidrio no retornable? (la lata va aparte)
+BEB-COCA-ZERO-355,Coca-Cola Zero 355 ml,bebidas,inv-bebidas,Coca-Cola,355,,no,,,,,pieza,,sí,¿vidrio o lata?
+BEB-COCA-400,Coca-Cola 400 ml,bebidas,inv-bebidas,Coca-Cola,400,PET,no,,,,,pieza,,sí,
+BEB-COCA-500-VR,Coca-Cola 500 ml vidrio retornable,bebidas,inv-bebidas,Coca-Cola,500,vidrio,sí,,,,,pieza,,sí,
+BEB-COCA-500,Coca-Cola 500 ml,bebidas,inv-bebidas,Coca-Cola,500,PET,no,,,,,pieza,,sí,
+BEB-COCA-ZERO-500,Coca-Cola Zero 500 ml,bebidas,inv-bebidas,Coca-Cola,500,PET,no,,,,,pieza,,sí,
+BEB-COCA-600,Coca-Cola 600 ml,bebidas,inv-bebidas,Coca-Cola,600,PET,no,,,,,pieza,,sí,
+BEB-COCA-ZERO-600,Coca-Cola Zero 600 ml,bebidas,inv-bebidas,Coca-Cola,600,PET,no,,,,,pieza,,sí,
+BEB-COCA-1250-VR,Coca-Cola 1.25 L vidrio retornable,bebidas,inv-bebidas,Coca-Cola,1250,vidrio,sí,,,,,pieza,,sí,original: '1.250ml'
+BEB-COCA-1350,Coca-Cola 1.35 L,bebidas,inv-bebidas,Coca-Cola,1350,PET,no,,,,,pieza,,sí,original: '1.350ml'
+BEB-COCA-1750,Coca-Cola 1.75 L,bebidas,inv-bebidas,Coca-Cola,1750,PET,no,,,,,pieza,,sí,original: '1.750ml'
+BEB-COCA-2000,Coca-Cola 2 L,bebidas,inv-bebidas,Coca-Cola,2000,PET,no,,,,,pieza,,sí,
+BEB-COCA-2500-R,Coca-Cola 2.5 L retornable,bebidas,inv-bebidas,Coca-Cola,2500,PET,sí,,,,,pieza,,sí,original: '2.5ml'; se asume 2.5 L
+BEB-COCA-3000,Coca-Cola 3 L desechable,bebidas,inv-bebidas,Coca-Cola,3000,PET,no,,,,,pieza,,sí,
+BEB-COCA-3000-R,Coca-Cola 3 L retornable,bebidas,inv-bebidas,Coca-Cola,3000,PET,sí,,,,,pieza,,sí,
+BEB-COCA-LATA-355,Coca-Cola lata 355 ml,bebidas,inv-bebidas,Coca-Cola,355,lata,no,,,,,pieza,,sí,
+BEB-SIDRAL-600,Sidral Mundet manzana 600 ml,bebidas,inv-bebidas,Sidral Mundet,600,PET,no,,,,,pieza,,sí,
+BEB-FRESCA-600,Fresca 600 ml,bebidas,inv-bebidas,Fresca,600,PET,no,,,,,pieza,,sí,
+BEB-SPRITE-600,Sprite 600 ml,bebidas,inv-bebidas,Sprite,600,PET,no,,,,,pieza,,sí,
+BEB-DELAWARE-600,Delaware Punch 600 ml,bebidas,inv-bebidas,Delaware Punch,600,PET,no,,,,,pieza,,sí,
+BEB-SIDRAL-2000,Sidral Mundet manzana 2 L,bebidas,inv-bebidas,Sidral Mundet,2000,PET,no,,,,,pieza,,sí,
+BEB-FRESCA-2000,Fresca 2 L,bebidas,inv-bebidas,Fresca,2000,PET,no,,,,,pieza,,sí,
+BEB-SPRITE-2000,Sprite 2 L,bebidas,inv-bebidas,Sprite,2000,PET,no,,,,,pieza,,sí,
+BEB-DELAWARE-2000,Delaware Punch 2 L,bebidas,inv-bebidas,Delaware Punch,2000,PET,no,,,,,pieza,,sí,
+BEB-SIDRAL-3000,Sidral Mundet manzana 3 L,bebidas,inv-bebidas,Sidral Mundet,3000,PET,no,,,,,pieza,,sí,
+BEB-FRESCA-3000,Fresca 3 L,bebidas,inv-bebidas,Fresca,3000,PET,no,,,,,pieza,,sí,
+BEB-SPRITE-3000,Sprite 3 L,bebidas,inv-bebidas,Sprite,3000,PET,no,,,,,pieza,,sí,original: 'Sprite  litros'; se asume 3 L por el orden de la lista
+BEB-DELAWARE-3000,Delaware Punch 3 L,bebidas,inv-bebidas,Delaware Punch,3000,PET,no,,,,,pieza,,sí,
+BEB-FANTA-FRESA-3000,Fanta fresa 3 L,bebidas,inv-bebidas,Fanta,3000,PET,no,,,,,pieza,,sí,
+BEB-CIEL-600,Agua Ciel 600 ml,bebidas,inv-bebidas,Ciel,600,PET,no,,,,,pieza,,sí,
+BEB-CIEL-1000,Agua Ciel 1 L,bebidas,inv-bebidas,Ciel,1000,PET,no,,,,,pieza,,sí,
+BEB-CIEL-1500,Agua Ciel 1.5 L,bebidas,inv-bebidas,Ciel,1500,PET,no,,,,,pieza,,sí,original: 'litros y medio'
+BEB-DELVALLE-NAR-600,Del Valle naranja 600 ml,bebidas,inv-bebidas,Del Valle,600,PET,no,,,,,pieza,,sí,
+BEB-DELVALLE-MAN-600,Del Valle manzana 600 ml,bebidas,inv-bebidas,Del Valle,600,PET,no,,,,,pieza,,sí,
+BEB-FUZE-LIMON-600,Fuze Tea limón 600 ml,bebidas,inv-bebidas,Fuze Tea,600,PET,no,,,,,pieza,,sí,
+BEB-FUZE-DURAZNO-600,Fuze Tea durazno 600 ml,bebidas,inv-bebidas,Fuze Tea,600,PET,no,,,,,pieza,,sí,
+BEB-FUZE-FRESA-ALOE-600,Fuze Tea fresa aloe 600 ml,bebidas,inv-bebidas,Fuze Tea,600,PET,no,,,,,pieza,,sí,sin tamaño en la lista; se asume 600 ml
+BEB-FUZE-MANGO-MANZ-600,Fuze Tea mango manzanilla 600 ml,bebidas,inv-bebidas,Fuze Tea,600,PET,no,,,,,pieza,,sí,
+BEB-FUZE-FRUTOS-ROJOS-600,Fuze Tea frutos rojos 600 ml,bebidas,inv-bebidas,Fuze Tea,600,PET,no,,,,,pieza,,sí,
+BEB-TOPOCHICO-LIMONADA-600,Topo Chico limonada mineral 600 ml,bebidas,inv-bebidas,Topo Chico,600,PET,no,,,,,pieza,,sí,
+BEB-TOPOCHICO-NARANJADA-600,Topo Chico naranjada mineral 600 ml,bebidas,inv-bebidas,Topo Chico,600,PET,no,,,,,pieza,,sí,
+BEB-DELVALLE-MANGO-1000,Jugo Del Valle mango 1 L,bebidas,inv-bebidas,Del Valle,1000,,no,,,,,pieza,,sí,
+BEB-DELVALLE-DURAZNO-1000,Jugo Del Valle durazno 1 L,bebidas,inv-bebidas,Del Valle,1000,,no,,,,,pieza,,sí,
+BEB-DELVALLE-MANZANA-1000,Jugo Del Valle manzana 1 L,bebidas,inv-bebidas,Del Valle,1000,,no,,,,,pieza,,sí,
+BEB-STACLARA-CHOCO-180,Leche Santa Clara chocolate 180 ml,bebidas,inv-bebidas,Santa Clara,180,,no,,,,,pieza,,sí,
+BEB-STACLARA-CAPU-180,Leche Santa Clara capuchino 180 ml,bebidas,inv-bebidas,Santa Clara,180,,no,,,,,pieza,,sí,
+BEB-STACLARA-FRESA-180,Leche Santa Clara fresa 180 ml,bebidas,inv-bebidas,Santa Clara,180,,no,,,,,pieza,,sí,
+BEB-STACLARA-VAINILLA-180,Leche Santa Clara vainilla 180 ml,bebidas,inv-bebidas,Santa Clara,180,,no,,,,,pieza,,sí,
+BEB-PENAFIEL-NARANJADA-600,Peñafiel naranjada 600 ml,bebidas,inv-bebidas,Peñafiel,600,PET,no,,,,,pieza,,sí,
+BEB-PENAFIEL-PINADA-600,Peñafiel piñada 600 ml,bebidas,inv-bebidas,Peñafiel,600,PET,no,,,,,pieza,,sí,
+BEB-PENAFIEL-FRESA-600,Peñafiel fresa 600 ml,bebidas,inv-bebidas,Peñafiel,600,PET,no,,,,,pieza,,sí,
+BEB-PENAFIEL-MANZANITA-600,Peñafiel manzanita clásica 600 ml,bebidas,inv-bebidas,Peñafiel,600,PET,no,,,,,pieza,,sí,
+BEB-PENAFIEL-SANGRIA-600,Peñafiel sangría 600 ml,bebidas,inv-bebidas,Peñafiel,600,PET,no,,,,,pieza,,sí,
+BEB-ARIZONA-KIWI-FRESA-570,Arizona kiwi fresa 570 ml,bebidas,inv-bebidas,Arizona,570,,no,,,,,pieza,,sí,original: 'Kiki fresa'; se asume kiwi fresa
+BEB-ARIZONA-MANGO-570,Arizona mango 570 ml,bebidas,inv-bebidas,Arizona,570,,no,,,,,pieza,,sí,
+BEB-ARIZONA-PONCHE-570,Arizona ponche de frutas 570 ml,bebidas,inv-bebidas,Arizona,570,,no,,,,,pieza,,sí,
+BEB-ARIZONA-SANDIA-570,Arizona sandía 570 ml,bebidas,inv-bebidas,Arizona,570,,no,,,,,pieza,,sí,

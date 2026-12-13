@@ -35,6 +35,17 @@ extension PosStoreOrders on PosStore {
     _changed();
   }
 
+  /// Agrega [qty] piezas con los mismos modificadores y, si se da, la nota de la línea.
+  void addToCartMany(Product p, {List<SelectedModifier> modifiers = const [], int qty = 1, String note = ''}) {
+    if (!p.available || !p.active || qty <= 0) return;
+    final key = _lineKey(p, modifiers);
+    final line = _cart.putIfAbsent(
+        key, () => CartLine(key: key, product: p, qty: 0, modifiers: List.unmodifiable(modifiers)));
+    line.qty += qty;
+    if (note.trim().isNotEmpty) line.note = note.trim();
+    _changed();
+  }
+
   void incrementLine(String key) {
     final line = _cart[key];
     if (line == null) return;

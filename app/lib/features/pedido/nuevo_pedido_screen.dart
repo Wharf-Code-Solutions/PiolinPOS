@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
@@ -11,7 +12,7 @@ import '../../widgets/common.dart';
 import '../../widgets/piolin_app_bar.dart';
 import 'modificadores_sheet.dart';
 
-/// Nuevo pedido — selección de platillos, modificadores y notas (paso 1 de 2).
+/// Nuevo pedido (paso 1 de 2): un toque agrega, mantener presionado abre opciones.
 class NuevoPedidoScreen extends StatefulWidget {
   const NuevoPedidoScreen({super.key});
 
@@ -21,23 +22,12 @@ class NuevoPedidoScreen extends StatefulWidget {
 
 class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
   String? _categoryId;
-  final TextEditingController _customer = TextEditingController();
-  final FocusNode _customerFocus = FocusNode();
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Mantener el campo alineado con el carrito (p. ej. vacío tras enviar el pedido).
-    final name = StoreScope.of(context).customerName;
-    if (name != _customer.text && !_customerFocus.hasFocus) {
-      _customer.text = name;
-    }
-  }
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
 
   @override
   void dispose() {
-    _customer.dispose();
-    _customerFocus.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -57,6 +47,11 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
     await addProduct(context, product);
   }
 
+  void _clearSearch() {
+    _search.clear();
+    setState(() => _query = '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
@@ -64,22 +59,18 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
     final categoryId = categories.any((c) => c.id == _categoryId)
         ? _categoryId!
         : (categories.isEmpty ? '' : categories.first.id);
-    final products = store.productsIn(categoryId);
+    final searching = _query.trim().isNotEmpty;
+    final products = searching ? _filter(store.activeProducts, _query) : store.productsIn(categoryId);
     final target = store.cartTargetOrder;
 
     return Scaffold(
       appBar: PiolinAppBar(
-        title: target == null ? 'Nuevo Pedido' : 'Agregar a ${target.folio}',
-        subtitle: target == null ? 'Selección de platillos y notas' : 'Ronda nueva para ${target.customer}',
-        pill: const StatusPill('PASO 1 DE 2'),
+        title: target == null ? 'Nuevo pedido' : 'Agregar a ${target.folio}',
+        subtitle: target == null ? 'Toca para agregar · mantén para opciones' : 'Ronda nueva para ${target.customer}',
         showSync: false,
-        actions: [
-          IconButton(
-            tooltip: 'Vender por código de barras',
-            icon: const Icon(Icons.qr_code_scanner, color: PColors.blanco),
-            onPressed: _scan,
-          ),
-        ],
+        showLogo: false,
+        showBack: true,
+        onBack: () => context.go(Routes.cuentas),
       ),
       body: Column(
         children: [
@@ -89,7 +80,7 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
               child: ListTile(
                 dense: true,
                 leading: const Icon(Icons.playlist_add, color: PColors.tinta),
-                title: Text('Agregando productos a ${target.folio} · ${target.customer}',
+                title: Text('Agregando a ${target.folio} · ${target.customer}',
                     style: PText.bodyMd(weight: FontWeight.w700)),
                 trailing: TextButton(
                   onPressed: () {
@@ -100,55 +91,99 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
                 ),
               ),
             ),
-          Expanded(
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                  sliver: SliverList.list(children: [
-                    _CustomerCard(controller: _customer, focusNode: _customerFocus, onChanged: store.setCustomerName),
-                  ]),
-                ),
-                SliverToBoxAdapter(
-                  child: ChipRow(children: [
-                    for (final c in categories)
-                      CategoryChip(
-                        label: c.name,
-                        icon: c.id == categoryId ? c.icon : null,
-                        selected: c.id == categoryId,
-                        onTap: () => setState(() => _categoryId = c.id),
+          Container(
+            color: PColors.morado,
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (v) => setState(() => _query = v),
+                      textInputAction: TextInputAction.search,
+                      style: PText.bodyLg(),
+                      decoration: InputDecoration(
+                        hintText: 'Buscar: pastor, coca 600…',
+                        fillColor: PColors.blanco,
+                        contentPadding: EdgeInsets.zero,
+                        prefixIcon: const Icon(Icons.search, color: PColors.gris),
+                        suffixIcon: searching
+                            ? IconButton(
+                                tooltip: 'Limpiar búsqueda',
+                                icon: const Icon(Icons.close, color: PColors.gris),
+                                onPressed: _clearSearch,
+                              )
+                            : null,
+                        enabledBorder: OutlineInputBorder(borderRadius: PRadius.cardBr, borderSide: BorderSide.none),
                       ),
-                  ]),
+                    ),
+                  ),
                 ),
-                SliverPadding(
-                  padding: const EdgeInsets.all(16),
-                  sliver: products.isEmpty
-                      ? SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                                store.activeProducts.isEmpty
-                                    ? 'Aún no hay productos. Agrégalos en Ajustes › Menú y precios.'
-                                    : 'No hay productos en esta categoría',
-                                textAlign: TextAlign.center,
-                                style: PText.bodyMd(color: PColors.gris)),
-                          ),
-                        )
-                      : SliverGrid.builder(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            mainAxisExtent: 204,
-                          ),
-                          itemCount: products.length,
-                          itemBuilder: (_, i) => _ProductOrderCard(product: products[i]),
-                        ),
+                const SizedBox(width: 8),
+                Material(
+                  color: PColors.amarillo,
+                  borderRadius: PRadius.cardBr,
+                  child: InkWell(
+                    borderRadius: PRadius.cardBr,
+                    onTap: _scan,
+                    child: const SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Tooltip(
+                        message: 'Vender por código de barras',
+                        child: Icon(Icons.qr_code_scanner, color: PColors.tinta),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          _CartSummaryBar(
+          if (!searching) ...[
+            const SizedBox(height: 10),
+            ChipRow(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                for (final c in categories)
+                  CategoryChip(
+                    label: c.name,
+                    selected: c.id == categoryId,
+                    onTap: () => setState(() => _categoryId = c.id),
+                  ),
+              ],
+            ),
+          ],
+          Expanded(
+            child: products.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        searching
+                            ? 'Nada coincide con "${_query.trim()}"'
+                            : store.activeProducts.isEmpty
+                                ? 'Aún no hay productos. Agrégalos en Ajustes › Menú y precios.'
+                                : 'No hay productos en esta categoría',
+                        textAlign: TextAlign.center,
+                        style: PText.bodyMd(color: PColors.gris),
+                      ),
+                    ),
+                  )
+                : GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      mainAxisExtent: 100,
+                    ),
+                    itemCount: products.length,
+                    itemBuilder: (_, i) => _ProductTile(product: products[i]),
+                  ),
+          ),
+          _CartBar(
             count: store.cartCount,
             customer: store.customerName,
             subtotalCents: store.cartSubtotalCents,
@@ -168,238 +203,151 @@ class _NuevoPedidoScreenState extends State<NuevoPedidoScreen> {
   }
 }
 
-/// Agrega un producto al carrito, pidiendo modificadores si los tiene.
-Future<void> addProduct(BuildContext context, Product product) async {
+/// Búsqueda por nombre sin distinguir mayúsculas ni acentos; todas las palabras deben aparecer.
+List<Product> _filter(List<Product> products, String query) {
+  final words = _fold(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  return products.where((p) {
+    final name = _fold(p.name);
+    return words.every(name.contains);
+  }).toList();
+}
+
+String _fold(String s) {
+  const from = 'áéíóúüñ';
+  const to = 'aeiouun';
+  final lower = s.toLowerCase();
+  final buf = StringBuffer();
+  for (final ch in lower.split('')) {
+    final i = from.indexOf(ch);
+    buf.write(i >= 0 ? to[i] : ch);
+  }
+  return buf.toString();
+}
+
+/// Agrega un producto al carrito.
+///
+/// Sin grupos obligatorios pendientes se agrega directo (con los modificadores por defecto);
+/// si falta elegir algo, o [forceSheet] es true (mantener presionado), abre la hoja de opciones.
+Future<void> addProduct(BuildContext context, Product product, {bool forceSheet = false}) async {
   final store = StoreScope.read(context);
   final groups = store.groupsFor(product);
-  if (groups.isEmpty) {
-    store.addToCart(product);
+  final defaults = <SelectedModifier>[
+    for (final g in groups)
+      for (final m in g.activeModifiers)
+        if (m.isDefault) SelectedModifier(modifierId: m.id, name: m.name, priceDeltaCents: m.priceDeltaCents),
+  ];
+  final needsChoice = groups.any((g) {
+    final n = g.activeModifiers.where((m) => m.isDefault).length;
+    return n < g.minSelect || n > g.maxSelect;
+  });
+  if (!forceSheet && !needsChoice) {
+    HapticFeedback.selectionClick();
+    store.addToCart(product, modifiers: defaults);
     return;
   }
-  final mods = await showModifiersSheet(context, product: product, groups: groups);
-  if (mods != null) store.addToCart(product, modifiers: mods);
-}
-
-class _CustomerCard extends StatelessWidget {
-  const _CustomerCard({required this.controller, required this.focusNode, required this.onChanged});
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return PCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            const Icon(Icons.person_outline, size: 20, color: PColors.morado),
-            const SizedBox(width: 8),
-            Text('NOMBRE DEL CLIENTE', style: PText.label(color: PColors.morado, weight: FontWeight.w700)
-                .copyWith(fontSize: 13, letterSpacing: 0.6)),
-          ]),
-          const SizedBox(height: 8),
-          TextField(
-            controller: controller,
-            focusNode: focusNode,
-            onChanged: onChanged,
-            textCapitalization: TextCapitalization.words,
-            style: PText.bodyLg(),
-            decoration: const InputDecoration(
-              hintText: 'Nombre (opcional)',
-              suffixIcon: Icon(Icons.edit, color: PColors.tinta),
-            ),
-          ),
-        ],
-      ),
-    );
+  final choice = await showModifiersSheet(context, product: product, groups: groups);
+  if (choice != null) {
+    HapticFeedback.selectionClick();
+    store.addToCartMany(product, modifiers: choice.modifiers, qty: choice.qty, note: choice.note);
   }
 }
 
-class _ProductOrderCard extends StatelessWidget {
-  const _ProductOrderCard({required this.product});
+class _ProductTile extends StatelessWidget {
+  const _ProductTile({required this.product});
 
   final Product product;
-
-  Future<void> _editNote(BuildContext context, CartLine? line) async {
-    final store = StoreScope.read(context);
-    if (line == null) {
-      showInfoSnack(context, 'Agrega el producto antes de escribir la nota', icon: Icons.edit_note);
-      return;
-    }
-    final controller = TextEditingController(text: line.note);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Nota · ${product.name}', style: PText.headlineMd()),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 80,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(hintText: product.notePlaceholder == 'Sabor' ? 'Ej. Coca, Sprite…' : 'Ej. Sin cebolla'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: PColors.morado),
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (result != null) store.setCartNote(line.key, result);
-  }
 
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
-    final lines = store.cartLinesFor(product.id);
     final qty = store.cartQtyFor(product.id);
     final selected = qty > 0;
-    final lastLine = lines.isEmpty ? null : lines.last;
-    final note = lastLine?.note ?? '';
     final disabled = !product.available;
-    final hasModifiers = product.modifierGroupIds.isNotEmpty;
+    final noPrice = product.priceCents == 0;
 
     return Opacity(
       opacity: disabled ? 0.5 : 1,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        decoration: BoxDecoration(
-          borderRadius: PRadius.cardBr,
-          border: Border.all(color: selected ? PColors.morado : PColors.borde, width: selected ? 2 : 1),
-          gradient: selected
-              ? const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFF3EFFC), PColors.blanco],
-                )
-              : null,
-          color: selected ? null : PColors.blanco,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: PRadius.cardBr,
-            onTap: disabled ? null : () => addProduct(context, product),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Material(
+              color: PColors.blanco,
+              shape: RoundedRectangleBorder(
+                borderRadius: PRadius.cardBr,
+                side: BorderSide(color: selected ? PColors.morado : PColors.borde, width: selected ? 2 : 1),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: disabled ? null : () => addProduct(context, product),
+                onLongPress: disabled ? null : () => addProduct(context, product, forceSheet: true),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(product.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: PText.bodyLg(weight: FontWeight.w700)),
-                      ),
-                      if (selected)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: PColors.rojo, borderRadius: BorderRadius.circular(6)),
-                          child: Text('$qty×', style: PText.label(color: PColors.blanco, weight: FontWeight.w800)),
+                      Padding(
+                        padding: EdgeInsets.only(right: selected ? 22 : 0),
+                        child: Text(
+                          product.name,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: PText.bodyMd(weight: FontWeight.w700).copyWith(fontSize: 13, height: 17 / 13),
                         ),
-                      if (disabled) const StatusPill('Agotado', background: PColors.errorBg, foreground: PColors.rojo),
+                      ),
+                      const Spacer(),
+                      if (disabled)
+                        Text('Agotado', style: PText.label(color: PColors.rojo, weight: FontWeight.w700))
+                      else
+                        Text(
+                          noPrice ? 'Sin precio' : formatMoney(product.priceCents),
+                          style: noPrice
+                              ? PText.label(color: const Color(0xFF8A4300), weight: FontWeight.w700)
+                              : PText.priceSm(color: selected ? PColors.morado : PColors.tinta),
+                        ),
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  Row(children: [
-                    Text(formatMoney(product.priceCents),
-                        style: PText.priceSm(color: selected ? PColors.morado : PColors.tinta).copyWith(fontSize: 17)),
-                    if (hasModifiers) ...[
-                      const SizedBox(width: 6),
-                      const Icon(Icons.tune, size: 16, color: PColors.morado),
-                    ],
-                  ]),
-                  const SizedBox(height: 8),
-                  _NoteButton(
-                    note: lines.length > 1 ? '${lines.length} variantes' : (lastLine?.modifiersLabel.isNotEmpty ?? false)
-                        ? '${lastLine!.modifiersLabel}${note.isEmpty ? '' : ' · $note'}'
-                        : note,
-                    placeholder: product.notePlaceholder,
-                    onTap: disabled ? null : () => _editNote(context, lastLine),
-                  ),
-                  const Spacer(),
-                  const Divider(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: selected
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              RoundIconButton(icon: Icons.remove, onPressed: () => store.removeFromCart(product)),
-                              SizedBox(
-                                width: 32,
-                                child: Text('$qty',
-                                    textAlign: TextAlign.center, style: PText.bodyLg(weight: FontWeight.w700)),
-                              ),
-                              RoundIconButton(
-                                  icon: Icons.add, filled: true, onPressed: () => addProduct(context, product)),
-                            ],
-                          )
-                        : RoundIconButton(icon: Icons.add, onPressed: disabled ? null : () => addProduct(context, product)),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NoteButton extends StatelessWidget {
-  const _NoteButton({required this.note, required this.placeholder, required this.onTap});
-
-  final String note;
-  final String placeholder;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasNote = note.isNotEmpty;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: hasNote ? PColors.beige : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: hasNote ? PColors.borde : const Color(0xFFD8CFB8)),
-        ),
-        child: Row(
-          children: [
-            Icon(hasNote ? Icons.comment : Icons.add_comment,
-                size: 16, color: hasNote ? PColors.rojo : PColors.gris),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                hasNote ? note : '+ $placeholder',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: PText.label(color: hasNote ? PColors.tinta : PColors.gris, weight: FontWeight.w500)
-                    .copyWith(fontSize: 13),
+          if (selected) ...[
+            Positioned(
+              top: 6,
+              right: 6,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 24),
+                height: 24,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: PColors.rojo, borderRadius: PRadius.pill),
+                child: Text('$qty', style: PText.label(color: PColors.blanco, weight: FontWeight.w800).copyWith(fontSize: 13)),
+              ),
+            ),
+            Positioned(
+              right: 4,
+              bottom: 4,
+              child: Tooltip(
+                message: 'Quitar uno',
+                child: Material(
+                  color: PColors.crema,
+                  shape: const CircleBorder(side: BorderSide(color: PColors.borde)),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => store.removeFromCart(product),
+                    child: const SizedBox(width: 36, height: 36, child: Icon(Icons.remove, size: 18, color: PColors.tinta)),
+                  ),
+                ),
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _CartSummaryBar extends StatelessWidget {
-  const _CartSummaryBar({
+class _CartBar extends StatelessWidget {
+  const _CartBar({
     required this.count,
     required this.customer,
     required this.subtotalCents,
@@ -413,54 +361,56 @@ class _CartSummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = customer.trim();
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: const BoxDecoration(
         color: PColors.blanco,
         border: Border(top: BorderSide(color: PColors.borde)),
-        boxShadow: [BoxShadow(color: Color(0x1F1E1530), blurRadius: 16, offset: Offset(0, -4))],
+        boxShadow: [BoxShadow(color: Color(0x141E1530), blurRadius: 16, offset: Offset(0, -4))],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: count > 0 ? PColors.rojo : PColors.gris, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-              Text('$count productos', style: PText.bodyMd(weight: FontWeight.w700)),
-              Expanded(
-                child: customer.trim().isEmpty
-                    ? const SizedBox.shrink()
-                    : Text.rich(
-                        TextSpan(children: [
-                          const TextSpan(text: '  ·  Cliente: '),
-                          TextSpan(
-                            text: customer.trim(),
-                            style: PText.label(color: PColors.morado, weight: FontWeight.w700),
-                          ),
-                        ]),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: PText.label(),
-                      ),
-              ),
-              const SizedBox(width: 8),
-              Text('Subtotal: ', style: PText.bodyMd(color: PColors.gris)),
-              Text(formatMoney(subtotalCents), style: PText.priceSm(color: PColors.morado).copyWith(fontSize: 20)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          PButton(
-            label: 'Continuar a confirmar pedido',
-            trailingIcon: Icons.arrow_forward,
-            variant: PButtonVariant.secondary,
-            onPressed: onContinue,
-          ),
-        ],
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Container(
+                  constraints: const BoxConstraints(minWidth: 28),
+                  height: 28,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: count > 0 ? PColors.morado : PColors.beigeOscuro,
+                    borderRadius: PRadius.pill,
+                  ),
+                  child: Text('$count',
+                      style: PText.label(color: count > 0 ? PColors.blanco : PColors.gris, weight: FontWeight.w700)
+                          .copyWith(fontSize: 13)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    name.isEmpty ? 'productos' : 'productos · $name',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PText.bodyMd(weight: FontWeight.w600),
+                  ),
+                ),
+                Text(formatMoney(subtotalCents), style: PText.priceLg()),
+              ],
+            ),
+            const SizedBox(height: 10),
+            PButton(
+              label: 'Revisar y enviar a cocina',
+              trailingIcon: Icons.arrow_forward,
+              variant: PButtonVariant.secondary,
+              height: 52,
+              onPressed: onContinue,
+            ),
+          ],
+        ),
       ),
     );
   }

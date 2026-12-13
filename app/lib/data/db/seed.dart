@@ -34,7 +34,7 @@ Future<void> seedBaseData(Database db) async {
     batch.insert('categories', {
       'id': id, 'name': name, 'icon': icon, 'kind': 'inventario', 'sort_order': i,
       'active': 1, 'created_at': now, 'updated_at': now,
-    });
+    }, conflictAlgorithm: ConflictAlgorithm.ignore); // la migración 2 ya crea inv-bebidas
   }
 
   const expenseCategories = [

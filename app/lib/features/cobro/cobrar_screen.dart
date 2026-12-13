@@ -45,8 +45,19 @@ class _CobrarScreenState extends State<CobrarScreen> {
   }
 
   void _setReceived(int cents) {
-    _received.text = (cents ~/ 100).toString();
+    _received.text = cents % 100 == 0 ? (cents ~/ 100).toString() : centsToInput(cents);
     setState(() {});
+  }
+
+  /// Teclado de pesos enteros: dígitos, '00' y borrar.
+  void _keypad(String key) {
+    // Un monto con centavos (p. ej. "Exacto") se reemplaza al teclear.
+    final text = _received.text.contains('.') ? '' : _received.text;
+    final next = key == 'del'
+        ? (text.isEmpty ? '' : text.substring(0, text.length - 1))
+        : (text == '0' ? key : text + key).replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    if (next.length > 6) return;
+    setState(() => _received.text = next);
   }
 
   List<(String, int)> _suggestions(int total) {
@@ -308,54 +319,61 @@ class _CobrarScreenState extends State<CobrarScreen> {
           if (_mode != _PayMode.efectivo && cashDue > 0) const SizedBox(height: 12),
           if (cashDue > 0)
             PCard(
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    Text(_mode == _PayMode.mixto ? 'EFECTIVO RECIBIDO · resta ${formatMoney(cashDue)}' : 'MONTO RECIBIDO',
-                        style: PText.label(weight: FontWeight.w700)),
-                  ]),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _received,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                    onChanged: (_) => setState(() {}),
-                    style: PText.priceLg().copyWith(fontSize: 28),
-                    decoration: InputDecoration(
-                      hintText: '0',
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.only(left: 16, right: 8),
-                        child: Text('\$', style: PText.priceLg(color: PColors.morado).copyWith(fontSize: 28)),
-                      ),
-                      prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-                      enabledBorder: OutlineInputBorder(borderRadius: PRadius.cardBr, borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Sugerencias rápidas', style: PText.bodyMd(color: PColors.gris)),
+                  Text(_mode == _PayMode.mixto ? 'EFECTIVO · resta ${formatMoney(cashDue)}' : 'EFECTIVO',
+                      style: PText.label(weight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: PColors.blanco,
+                            borderRadius: PRadius.cardBr,
+                            border: Border.all(color: PColors.morado, width: 2),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Recibido', style: PText.label()),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(formatMoney(receivedCents), style: PText.priceLg().copyWith(fontSize: 26)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(child: _ChangeBox(changeCents: change, hasInput: _received.text.isNotEmpty)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
                       for (final (i, (label, cents)) in _suggestions(cashDue).indexed) ...[
-                        if (i > 0) const SizedBox(width: 10),
+                        if (i > 0) const SizedBox(width: 8),
                         Expanded(
                           child: _SelectBox(
-                            height: 56,
+                            height: 48,
                             filled: true,
                             selected: receivedCents == cents,
                             onTap: () => _setReceived(cents),
                             child: Text(label,
                                 style: PText.priceSm(color: receivedCents == cents ? PColors.morado : PColors.tinta)
-                                    .copyWith(fontSize: 20)),
+                                    .copyWith(fontSize: 18)),
                           ),
                         ),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  _ChangeBox(changeCents: change, hasInput: _received.text.isNotEmpty),
+                  const SizedBox(height: 10),
+                  _Keypad(onKey: _keypad),
                 ],
               ),
             ),
@@ -437,28 +455,62 @@ class _ChangeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final short = hasInput && changeCents < 0;
-    final color = short ? PColors.rojo : PColors.verde;
+    final bg = !hasInput ? PColors.beige : (short ? PColors.errorBg : const Color(0xFFDCF1E3));
+    final fg = !hasInput ? PColors.gris : (short ? const Color(0xFF93000A) : const Color(0xFF1D6B3C));
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: PColors.beige,
-        borderRadius: PRadius.cardBr,
-        border: Border(left: BorderSide(color: color, width: 4)),
-      ),
-      child: Row(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(color: bg, borderRadius: PRadius.cardBr),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(short ? 'FALTA POR RECIBIR' : 'CAMBIO A ENTREGAR', style: PText.label(color: PColors.tinta, weight: FontWeight.w700).copyWith(fontSize: 13)),
-                Text(short ? 'Monto insuficiente' : 'Entregar en efectivo', style: PText.bodyMd()),
-              ],
-            ),
+          Text(short ? 'Falta' : 'Cambio', style: PText.label(color: fg, weight: FontWeight.w700)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(formatMoney(hasInput ? changeCents.abs() : 0),
+                style: PText.priceLg(color: fg).copyWith(fontSize: 26)),
           ),
-          Text(formatMoney(hasInput ? changeCents.abs() : 0), style: PText.priceLg(color: color).copyWith(fontSize: 28)),
         ],
       ),
+    );
+  }
+}
+
+class _Keypad extends StatelessWidget {
+  const _Keypad({required this.onKey});
+
+  final ValueChanged<String> onKey;
+
+  static const _keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'];
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 3,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 2.2,
+      children: [
+        for (final k in _keys)
+          Material(
+            color: PColors.blanco,
+            shape: RoundedRectangleBorder(borderRadius: PRadius.cardBr, side: const BorderSide(color: PColors.borde)),
+            child: InkWell(
+              customBorder: RoundedRectangleBorder(borderRadius: PRadius.cardBr),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onKey(k);
+              },
+              child: Center(
+                child: k == 'del'
+                    ? const Icon(Icons.backspace_outlined, color: PColors.tinta, semanticLabel: 'Borrar')
+                    : Text(k, style: PText.priceLg().copyWith(fontSize: 22)),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

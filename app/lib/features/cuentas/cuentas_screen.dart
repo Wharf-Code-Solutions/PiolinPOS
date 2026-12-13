@@ -47,6 +47,7 @@ class CuentasScreen extends StatelessWidget {
             openCount: open.length,
             paidCents: store.todayPaidCents,
             paidCount: paid.length,
+            pendingPrints: open.fold(0, (a, o) => a + o.pendingPrintRounds),
           ),
           const SizedBox(height: 20),
           SectionHeader(
@@ -86,12 +87,19 @@ class CuentasScreen extends StatelessWidget {
 }
 
 class _ShiftSummary extends StatelessWidget {
-  const _ShiftSummary({required this.hasShift, required this.openCount, required this.paidCents, required this.paidCount});
+  const _ShiftSummary({
+    required this.hasShift,
+    required this.openCount,
+    required this.paidCents,
+    required this.paidCount,
+    required this.pendingPrints,
+  });
 
   final bool hasShift;
   final int openCount;
   final int paidCents;
   final int paidCount;
+  final int pendingPrints;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +123,14 @@ class _ShiftSummary extends StatelessWidget {
                     Text(formatMoney(paidCents), style: PText.priceLg(color: PColors.amarillo)),
                     Text(hasShift ? '$paidCount cuentas cobradas · ver corte' : 'Toca para abrir el turno',
                         style: PText.bodyMd(color: PColors.moradoSuave)),
+                    if (pendingPrints > 0) ...[
+                      const SizedBox(height: 8),
+                      StatusPill(
+                        '$pendingPrints comanda${pendingPrints == 1 ? '' : 's'} sin imprimir',
+                        icon: Icons.print,
+                        background: PColors.offlineBg,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -165,15 +181,17 @@ class _OpenOrderCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 const StatusPill('WhatsApp', icon: Icons.chat, background: Color(0xFFDDF5E4), foreground: PColors.verde),
               ],
-              const Spacer(),
-              Icon(Icons.schedule, size: 16, color: minutes >= 20 ? PColors.naranja : PColors.gris),
-              const SizedBox(width: 4),
-              Text(minutes < 60 ? 'hace $minutes min' : formatTime(order.createdAt),
-                  style: PText.label(color: minutes >= 20 ? PColors.naranja : PColors.gris)),
             ],
           ),
           const SizedBox(height: 10),
-          Text(order.customer, style: PText.bodyLg(weight: FontWeight.w700)),
+          Row(children: [
+            Expanded(
+              child: Text(order.customer,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: PText.bodyLg(weight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 8),
+            _ElapsedPill(minutes: minutes, createdAt: order.createdAt),
+          ]),
           const SizedBox(height: 2),
           Text(summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: PText.bodyMd(color: PColors.gris)),
           if (order.rounds.length > 1)
@@ -181,37 +199,67 @@ class _OpenOrderCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text('${order.rounds.length} rondas', style: PText.label(color: PColors.morado)),
             ),
-          const Divider(height: 20),
+          const SizedBox(height: 8),
           Row(
             children: [
               Text('${order.itemCount} prod.', style: PText.label()),
-              const SizedBox(width: 8),
-              Text(formatMoney(order.subtotalCents), style: PText.priceSm(color: PColors.morado)),
+              if (order.pendingPrintRounds > 0) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.print_disabled, size: 14, color: Color(0xFF8A4300)),
+                const SizedBox(width: 4),
+                Text('Sin imprimir', style: PText.label(color: const Color(0xFF8A4300), weight: FontWeight.w700)),
+              ],
               const Spacer(),
-              PButton(
-                label: 'Agregar',
-                icon: Icons.add,
-                height: 40,
-                expand: false,
-                variant: PButtonVariant.soft,
-                onPressed: () {
-                  store.startAddingTo(order);
-                  context.go(Routes.menu);
-                },
+              Text(formatMoney(order.subtotalCents), style: PText.priceLg()),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: PButton(
+                  label: 'Agregar',
+                  icon: Icons.add,
+                  height: 48,
+                  variant: PButtonVariant.ghost,
+                  onPressed: () {
+                    store.startAddingTo(order);
+                    context.go(Routes.menu);
+                  },
+                ),
               ),
               const SizedBox(width: 8),
-              PButton(
-                label: 'Cobrar',
-                icon: Icons.point_of_sale,
-                height: 40,
-                expand: false,
-                onPressed: () => context.push(Routes.cobrar(order.id)),
+              Expanded(
+                child: PButton(
+                  label: 'Cobrar',
+                  height: 48,
+                  onPressed: () => context.push(Routes.cobrar(order.id)),
+                ),
               ),
             ],
           ),
         ],
       ),
     );
+  }
+}
+
+/// Tiempo desde que se abrió la cuenta: verde < 10 min, amarillo < 20 min, naranja después.
+class _ElapsedPill extends StatelessWidget {
+  const _ElapsedPill({required this.minutes, required this.createdAt});
+
+  final int minutes;
+  final DateTime createdAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color bg, Color fg) = minutes < 10
+        ? (const Color(0xFFDCF1E3), const Color(0xFF1D6B3C))
+        : minutes < 20
+            ? (PColors.offlineBg, const Color(0xFF6F5D00))
+            : (const Color(0xFFFDE2CC), const Color(0xFF8A4300));
+    return StatusPill(minutes < 60 ? '$minutes min' : formatTime(createdAt),
+        icon: Icons.schedule, background: bg, foreground: fg);
   }
 }
 

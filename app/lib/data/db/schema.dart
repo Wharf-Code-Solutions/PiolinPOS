@@ -6,7 +6,7 @@
 ///
 /// Para cambiar el esquema: subir [schemaVersion] y agregar la migración en
 /// [migrations] (nunca editar sentencias de una versión ya publicada).
-const schemaVersion = 1;
+const schemaVersion = 2;
 
 const schemaV1 = <String>[
   '''
@@ -363,7 +363,76 @@ const schemaV1 = <String>[
   'CREATE INDEX ix_audit_entity ON audit_log(entity, entity_id)',
 ];
 
+/// Alta de un insumo de bebida (pieza, categoría inv-bebidas) para la migración 2.
+String _bebida(String id, String name) =>
+    "INSERT OR IGNORE INTO inventory_items (id, name, category_id, unit, created_at, updated_at) "
+    "VALUES ('$id', '${name.replaceAll("'", "''")}', 'inv-bebidas', 'PZA', "
+    "strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))";
+
 /// Migraciones incrementales: clave = versión destino.
-const migrations = <int, List<String>>{
-  // 2: ['ALTER TABLE ...'],
+final migrations = <int, List<String>>{
+  // 2 · Bebidas del cliente (2026-11-29) como insumos en piezas, sin precio ni código de barras.
+  //     Los productos de venta se crean cuando el cliente pase los precios.
+  2: [
+    "INSERT OR IGNORE INTO categories (id, name, icon, kind, sort_order, active, created_at, updated_at) "
+        "VALUES ('inv-bebidas', 'Bebidas', 'bebida', 'inventario', 0, 1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))",
+    _bebida('inv-beb-coca-250', 'Coca-Cola 250 ml'),
+    _bebida('inv-beb-coca-355', 'Coca-Cola 355 ml'),
+    _bebida('inv-beb-coca-zero-355', 'Coca-Cola Zero 355 ml'),
+    _bebida('inv-beb-coca-400', 'Coca-Cola 400 ml'),
+    _bebida('inv-beb-coca-500-vr', 'Coca-Cola 500 ml vidrio retornable'),
+    _bebida('inv-beb-coca-500', 'Coca-Cola 500 ml'),
+    _bebida('inv-beb-coca-zero-500', 'Coca-Cola Zero 500 ml'),
+    _bebida('inv-beb-coca-600', 'Coca-Cola 600 ml'),
+    _bebida('inv-beb-coca-zero-600', 'Coca-Cola Zero 600 ml'),
+    _bebida('inv-beb-coca-1250-vr', 'Coca-Cola 1.25 L vidrio retornable'),
+    _bebida('inv-beb-coca-1350', 'Coca-Cola 1.35 L'),
+    _bebida('inv-beb-coca-1750', 'Coca-Cola 1.75 L'),
+    _bebida('inv-beb-coca-2000', 'Coca-Cola 2 L'),
+    _bebida('inv-beb-coca-2500-r', 'Coca-Cola 2.5 L retornable'),
+    _bebida('inv-beb-coca-3000', 'Coca-Cola 3 L desechable'),
+    _bebida('inv-beb-coca-3000-r', 'Coca-Cola 3 L retornable'),
+    _bebida('inv-beb-coca-lata-355', 'Coca-Cola lata 355 ml'),
+    _bebida('inv-beb-sidral-600', 'Sidral Mundet manzana 600 ml'),
+    _bebida('inv-beb-fresca-600', 'Fresca 600 ml'),
+    _bebida('inv-beb-sprite-600', 'Sprite 600 ml'),
+    _bebida('inv-beb-delaware-600', 'Delaware Punch 600 ml'),
+    _bebida('inv-beb-sidral-2000', 'Sidral Mundet manzana 2 L'),
+    _bebida('inv-beb-fresca-2000', 'Fresca 2 L'),
+    _bebida('inv-beb-sprite-2000', 'Sprite 2 L'),
+    _bebida('inv-beb-delaware-2000', 'Delaware Punch 2 L'),
+    _bebida('inv-beb-sidral-3000', 'Sidral Mundet manzana 3 L'),
+    _bebida('inv-beb-fresca-3000', 'Fresca 3 L'),
+    _bebida('inv-beb-sprite-3000', 'Sprite 3 L'),
+    _bebida('inv-beb-delaware-3000', 'Delaware Punch 3 L'),
+    _bebida('inv-beb-fanta-fresa-3000', 'Fanta fresa 3 L'),
+    _bebida('inv-beb-ciel-600', 'Agua Ciel 600 ml'),
+    _bebida('inv-beb-ciel-1000', 'Agua Ciel 1 L'),
+    _bebida('inv-beb-ciel-1500', 'Agua Ciel 1.5 L'),
+    _bebida('inv-beb-delvalle-nar-600', 'Del Valle naranja 600 ml'),
+    _bebida('inv-beb-delvalle-man-600', 'Del Valle manzana 600 ml'),
+    _bebida('inv-beb-fuze-limon-600', 'Fuze Tea limón 600 ml'),
+    _bebida('inv-beb-fuze-durazno-600', 'Fuze Tea durazno 600 ml'),
+    _bebida('inv-beb-fuze-fresa-aloe-600', 'Fuze Tea fresa aloe 600 ml'),
+    _bebida('inv-beb-fuze-mango-manz-600', 'Fuze Tea mango manzanilla 600 ml'),
+    _bebida('inv-beb-fuze-frutos-rojos-600', 'Fuze Tea frutos rojos 600 ml'),
+    _bebida('inv-beb-topochico-limonada-600', 'Topo Chico limonada mineral 600 ml'),
+    _bebida('inv-beb-topochico-naranjada-600', 'Topo Chico naranjada mineral 600 ml'),
+    _bebida('inv-beb-delvalle-mango-1000', 'Jugo Del Valle mango 1 L'),
+    _bebida('inv-beb-delvalle-durazno-1000', 'Jugo Del Valle durazno 1 L'),
+    _bebida('inv-beb-delvalle-manzana-1000', 'Jugo Del Valle manzana 1 L'),
+    _bebida('inv-beb-staclara-choco-180', 'Leche Santa Clara chocolate 180 ml'),
+    _bebida('inv-beb-staclara-capu-180', 'Leche Santa Clara capuchino 180 ml'),
+    _bebida('inv-beb-staclara-fresa-180', 'Leche Santa Clara fresa 180 ml'),
+    _bebida('inv-beb-staclara-vainilla-180', 'Leche Santa Clara vainilla 180 ml'),
+    _bebida('inv-beb-penafiel-naranjada-600', 'Peñafiel naranjada 600 ml'),
+    _bebida('inv-beb-penafiel-pinada-600', 'Peñafiel piñada 600 ml'),
+    _bebida('inv-beb-penafiel-fresa-600', 'Peñafiel fresa 600 ml'),
+    _bebida('inv-beb-penafiel-manzanita-600', 'Peñafiel manzanita clásica 600 ml'),
+    _bebida('inv-beb-penafiel-sangria-600', 'Peñafiel sangría 600 ml'),
+    _bebida('inv-beb-arizona-kiwi-fresa-570', 'Arizona kiwi fresa 570 ml'),
+    _bebida('inv-beb-arizona-mango-570', 'Arizona mango 570 ml'),
+    _bebida('inv-beb-arizona-ponche-570', 'Arizona ponche de frutas 570 ml'),
+    _bebida('inv-beb-arizona-sandia-570', 'Arizona sandía 570 ml'),
+  ],
 };

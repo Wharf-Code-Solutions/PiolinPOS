@@ -1,6 +1,6 @@
 # PiolinPOS — Plan de trabajo para entrega al cliente
 
-Actualizado: 2026-11-17 · Base: `docs/requerimientos/`, `docs/arquitectura/`.
+Actualizado: 2026-12-13 · Base: `docs/requerimientos/`, `docs/arquitectura/`.
 
 ## Decisiones (2026-11-17)
 
@@ -11,8 +11,21 @@ Actualizado: 2026-11-17 · Base: `docs/requerimientos/`, `docs/arquitectura/`.
 | P3 | "Backend propio" | = **respaldo en Google Drive**. |
 | P4 | Celulares | **Uno**. |
 | P5 | Catálogo real | Se carga **después**, con el cliente. |
+| P6 | Bebidas (2026-11-29) | Se agregan al inventario **sin precio** hasta que el cliente los defina. |
 
-Leyenda: ✔ implementado · ⏸ en espera · ☐ pendiente.
+Leyenda: ✔ implementado · ⏸ en espera · ◐ en curso · ☐ pendiente.
+
+## Estado al 2026-12-13
+
+- Funcionalidad: F0–F2 y F4–F6 completas (salvo F0.6 y F4.5). F3 y F6.4 en espera.
+- **Repositorio**: último commit/push a `origin/main` el 2026-11-17. Los cambios del 2026-11-29
+  (migración 2 del esquema, bebidas, ajustes en pedidos/cobro/turno/cuentas, `store_test.dart`)
+  **no están versionados**.
+- **Release**: no existe `app/android/key.properties` ni `~/llaves/`; el `app-release.apk` del
+  2026-11-17 está firmado con la llave de **debug**. No se ha corrido `scripts/build_release.sh`
+  (no hay `dist/`).
+- Catálogo: solo bebidas capturadas (`docs/catalogo/bebidas.csv`, 58 productos) sin precio ni
+  costo y con dudas abiertas (columna `duda`: envase, retornable).
 
 ## F0 · Base técnica
 | # | Tarea | Estado |
@@ -21,7 +34,7 @@ Leyenda: ✔ implementado · ⏸ en espera · ☐ pendiente.
 | F0.2 | Arquitectura y esquema actualizados a solo SQLite | ✔ |
 | F0.3 | Esquema SQLite con triggers e índices | ✔ |
 | F0.4 | Store respaldado por SQLite (reemplaza datos en memoria) | ✔ |
-| F0.5 | Migraciones versionadas (`schemaVersion` + `migrations`) | ✔ |
+| F0.5 | Migraciones versionadas (`schemaVersion` + `migrations`) | ✔ (migración 2: categoría `inv-bebidas`, 2026-11-29) |
 | F0.6 | Fuentes sin internet | ☐ `google_fonts` las guarda tras el primer arranque con internet; empaquetarlas si se requiere arranque 100 % offline |
 
 ## F1 · Pedidos
@@ -53,7 +66,7 @@ Leyenda: ✔ implementado · ⏸ en espera · ☐ pendiente.
 | F4.2 | Respaldo en Drive: semanal al abrir la app y tras cada corte | ✔ |
 | F4.3 | Respaldo manual y restauración | ✔ |
 | F4.4 | Indicador de respaldo en la barra; se quitó "simular sin conexión" | ✔ |
-| F4.5 | Registrar cliente OAuth en Google Cloud (`docs/configuracion-google-drive.md`) | ☐ |
+| F4.5 | Registrar cliente OAuth en Google Cloud (`docs/configuracion-google-drive.md`) | ☐ **bloqueado por F7.3** (requiere la SHA-1 de la llave de release) |
 
 ## F5 · Inventario y gastos
 | # | Tarea | Req. | Estado |
@@ -77,10 +90,11 @@ Leyenda: ✔ implementado · ⏸ en espera · ☐ pendiente.
 ## F7 · Release
 | # | Tarea | Estado |
 |---|---|---|
+| F7.0 | Commit y push de los cambios del 2026-11-29 | ☐ |
 | F7.1 | Ícono y logo | ✔ (diseño provisional propio; ver nota) |
 | F7.2 | `applicationId`, nombre visible, versión 1.0.0+1 | ✔ |
-| F7.3 | Firma de release (`scripts/generar_keystore.sh`) | ☐ generar y respaldar la llave |
-| F7.4 | Build ofuscado (`scripts/build_release.sh`) | ✔ |
+| F7.3 | Firma de release (`scripts/generar_keystore.sh`) | ☐ generar la llave y respaldar `.jks` + contraseña en dos lugares |
+| F7.4 | Build ofuscado (`scripts/build_release.sh`) | ✔ script listo · ☐ generar `dist/elpiolin-pos-1.0.0+1.apk` con la llave de release |
 | F7.5 | Pantalla "Acerca de" | ✔ |
 | F7.6 | Registro de errores exportable | ✔ |
 
@@ -92,16 +106,19 @@ Leyenda: ✔ implementado · ⏸ en espera · ☐ pendiente.
 |---|---|---|
 | F8.1 | Pruebas de dominio (precios, promociones, vigencia, dinero) | ✔ `test/pricing_test.dart`, `test/widget_test.dart` |
 | F8.2 | Pruebas de integración sobre SQLite | ✔ `test/store_test.dart` |
-| F8.3 | Pruebas en el celular del cliente (sin internet, reinicio, corte) | ☐ |
+| F8.3 | Pruebas en el teléfono de pruebas (sin internet, reinicio, corte, respaldo) | ◐ se delega a Claude Code vía `adb` + `integration_test` |
 | F8.4 | Piloto de 1 semana en el local | ☐ |
-| F8.5 | Carga del catálogo real | ☐ (P5) |
+| F8.5 | Carga del catálogo real | ◐ bebidas capturadas sin precio; faltan precios, dudas de envase, tacos, tortas, antojitos e insumos (P5) |
 | F8.6 | Manual de usuario | ✔ `docs/manual-usuario.md` |
 | F8.7 | Acta de entrega (APK, versión, cuenta Drive, ubicación de la llave) | ☐ |
 
 ## Siguiente orden de trabajo
 
-1. `flutter analyze` / `flutter test` en verde.
-2. Generar llave de release y registrar OAuth de Drive.
-3. Prueba en celular: flujo completo + respaldo/restauración.
-4. Carga del catálogo real con el cliente.
-5. Piloto y acta de entrega.
+1. Commit y push de los cambios del 2026-11-29 (F7.0).
+2. `flutter analyze` / `flutter test` en verde.
+3. Generar llave de release y respaldarla (F7.3) → registrar SHA-1 y OAuth de Drive (F4.5).
+4. `scripts/build_release.sh` → APK firmado en `dist/` (F7.4).
+5. Pruebas en el teléfono de pruebas: flujo completo, modo avión, reinicio con cuentas abiertas,
+   respaldo/restauración (F8.3).
+6. Sesión con el cliente: precios de bebidas, dudas de envase y resto del menú (F8.5).
+7. Piloto de 1 semana y acta de entrega (F8.4, F8.7).

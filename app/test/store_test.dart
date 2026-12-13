@@ -157,4 +157,20 @@ void main() {
     await store.applyStockCount({store.inventoryItemById(item.id)!: 9600});
     expect(store.inventoryItemById(item.id)!.stockMilli, 9600);
   });
+
+  test('migración 2: bebidas del cliente como insumos en piezas', () {
+    final bebidas = store.inventory.where((i) => i.categoryId == 'inv-bebidas').toList();
+    expect(bebidas.length, 58);
+    expect(store.inventoryCategories.where((c) => c.id == 'inv-bebidas').length, 1);
+    expect(store.products, isEmpty);
+  });
+
+  test('agregar varias piezas con nota desde la hoja de opciones', () async {
+    final taco = await addProduct('Taco pastor', 1800);
+    store.addToCartMany(taco, qty: 3, note: 'salsa aparte');
+    store.addToCart(taco);
+    expect(store.cartCount, 4);
+    expect(store.cartLines.single.note, 'salsa aparte');
+    expect(store.cartSubtotalCents, 7200);
+  });
 }

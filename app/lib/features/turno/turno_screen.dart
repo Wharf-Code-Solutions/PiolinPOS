@@ -193,9 +193,38 @@ class _OpenShiftSummary extends StatelessWidget {
     final store = StoreScope.of(context);
     final movements = store.shiftMovements;
     final cashExpenses = store.shiftExpenses.where((e) => e.paidFromRegister && e.method == PaymentMethod.efectivo).toList();
+    final openCount = store.openOrders.length;
+    final pendingPrints = store.openOrders.fold(0, (a, o) => a + o.pendingPrintRounds);
+    final warnings = [
+      if (openCount > 0) '$openCount cuenta${openCount == 1 ? '' : 's'} abierta${openCount == 1 ? '' : 's'}',
+      if (pendingPrints > 0) '$pendingPrints comanda${pendingPrints == 1 ? '' : 's'} sin imprimir',
+    ];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (warnings.isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: PColors.offlineBg,
+              borderRadius: PRadius.cardBr,
+              border: Border.all(color: PColors.amarillo),
+            ),
+            child: Row(children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(color: PColors.naranja, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text('Antes del corte: ${warnings.join(' y ')}',
+                    style: PText.bodyMd(weight: FontWeight.w600)),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 12),
+        ],
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: PColors.morado, borderRadius: PRadius.cardBr),
@@ -276,6 +305,15 @@ class _OpenShiftSummary extends StatelessWidget {
             ),
         ],
         const SizedBox(height: 24),
+        if ((store.settings['backup_account'] ?? '').isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.cloud_done_outlined, size: 16, color: PColors.gris),
+              const SizedBox(width: 6),
+              Text('Al cerrar se respalda en Google Drive', style: PText.label()),
+            ]),
+          ),
         PButton(label: 'Hacer corte y cerrar turno', icon: Icons.lock, height: 60, onPressed: () => _close(context)),
       ],
     );
